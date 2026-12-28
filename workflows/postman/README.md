@@ -1,5 +1,9 @@
 # GPX Toys for Postman
 
+[Open the public workspace](https://www.postman.com/gpxtoys-2882936/gpx-toys-api-and-mcp) · [REST](https://www.postman.com/gpxtoys-2882936/gpx-toys-api-and-mcp/collection/k2ubuhr/gpx-toys-race-hike-and-create-rest) · [MCP over HTTP](https://www.postman.com/gpxtoys-2882936/gpx-toys-api-and-mcp/collection/2hid4id/gpx-toys-race-hike-and-create-mcp-over-http) · [Native MCP](https://www.postman.com/gpxtoys-2882936/gpx-toys-api-and-mcp/collection/sgpmwsi/gpx-toys-mcp)
+
+[<img src="https://run.pstmn.io/button.svg" alt="Run In Postman" style="width: 128px; height: 32px;">](https://god.gw.postman.com/run-collection/61098805-33a534b5-6fe8-45e9-8985-198308ff45ab?action=collection%2Ffork&source=rip_markdown&collection-url=entityId%3D61098805-33a534b5-6fe8-45e9-8985-198308ff45ab%26entityType%3Dcollection%26workspaceId%3Da8ab48f8-9c18-4e88-84e7-3e8f0add1682)
+
 **Try a race, a hike or a creative export.** Download [the REST collection](gpx-toys-journeys.postman_collection.json) or [the MCP over HTTP collection](gpx-toys-mcp.postman_collection.json). Both run the same three workflows. No GPX Toys account, API key or personal file is needed.
 
 1. Choose **Download raw file** on GitHub, then **Import** the JSON into a private Postman workspace. Select **No environment**.

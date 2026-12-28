@@ -6,6 +6,10 @@ GPX Toys is a hosted [Model Context Protocol](https://modelcontextprotocol.io/) 
 
 [Connect an assistant](https://gpx.toys/gpx-mcp-server) · [Client setup](clients/README.md) · [Run the FIT example](examples/README.md) · [Automation examples](workflows/README.md) · [Try the web tools](https://gpx.toys/)
 
+[<img src="https://run.pstmn.io/button.svg" alt="Run In Postman" style="width: 128px; height: 32px;">](https://god.gw.postman.com/run-collection/61098805-33a534b5-6fe8-45e9-8985-198308ff45ab?action=collection%2Ffork&source=rip_markdown&collection-url=entityId%3D61098805-33a534b5-6fe8-45e9-8985-198308ff45ab%26entityType%3Dcollection%26workspaceId%3Da8ab48f8-9c18-4e88-84e7-3e8f0add1682)
+
+Try a fictional race course in the REST collection or [browse all 59 tools in Postman](https://www.postman.com/gpxtoys-2882936/gpx-toys-api-and-mcp/collection/sgpmwsi/gpx-toys-mcp). For native MCP discovery, choose **Legacy** under **Settings → MCP protocol version**.
+
 ## Connect
 
 | Setting | Value |
