@@ -1,0 +1,935 @@
+{
+  "name": "Compare GPX race courses and verify aid stations in a FIT file",
+  "description": "Catch lost aid stations before sending a course update. Compare two GPX versions, read the exported FIT back and create a draft participant notice, course file and A4 route card.",
+  "nodes": [
+    {
+      "id": "db3df06d-943c-5b94-b65d-820e56769662",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -150
+      ],
+      "parameters": {
+        "content": "## Compare GPX race courses and verify aid stations in a FIT file\n\nTry **Execute workflow** with the fictional Juniper Loop. Never navigate this example.\n\n### Set up your own race\nEdit **Choose race files** in a private copy. Paste both GPX documents, change the name and revision, then list required station names in travel order, one per line. Use 1–64 unique names. List water stops separately in **water_stations**, or clear it for all aid stations. The example uses a planned running pace of 9 km/h if timestamps are missing.\n\n### Review the result\nA hold stops delivery. Otherwise open each **Download** node and choose **Binary**. Review the differences, FIT warnings and route geometry before distribution. No credentials needed.\n\nUse only a route you have permission to share. Your n8n workspace and GPX Toys receive the GPX text. This workflow never publishes or emails files.",
+        "color": 1,
+        "width": 500,
+        "height": 710
+      }
+    },
+    {
+      "id": "7aba975c-279f-53c7-8115-9d01fb0fb410",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4158645a-5ad1-5961-96dc-26129d5e6ebf",
+      "name": "Race inputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -150
+      ],
+      "parameters": {
+        "content": "### 1 · Compare the revisions\nThe sample adds 325.78 m of distance and 30 m of ascent. Fox Meadow moved. Even matching endpoints can hide a reroute.",
+        "color": 7,
+        "width": 900,
+        "height": 505
+      }
+    },
+    {
+      "id": "ffde9a74-a8dc-5ee8-aa86-275632a215aa",
+      "name": "Aid station check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        930,
+        -150
+      ],
+      "parameters": {
+        "content": "### 2 · Match every required stop\nEach expected name must match one waypoint exactly. Inspect the hold message for missing, repeated or ambiguous names.",
+        "color": 7,
+        "width": 680,
+        "height": 790
+      }
+    },
+    {
+      "id": "960dda24-9e18-59a7-9fcd-9b4508418aa5",
+      "name": "FIT verification",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -150
+      ],
+      "parameters": {
+        "content": "### 3 · Read the FIT back\nSelected stops must be within 100 m of the track. Verify names in travel order after conversion. Multiple passes near a station need manual placement.",
+        "color": 7,
+        "width": 940,
+        "height": 790
+      }
+    },
+    {
+      "id": "96f6cdd4-3759-5aff-9a34-d287f1e94bd6",
+      "name": "Participant documents",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2610,
+        -150
+      ],
+      "parameters": {
+        "content": "### 4 · Review before sending\nDownload all three files. The notice is a draft. Verify station access and distances with the organizer. Inspect private locations, times and sensors before sharing the FIT.",
+        "color": 7,
+        "width": 730,
+        "height": 925
+      }
+    },
+    {
+      "id": "8db17397-e7ac-56d4-80eb-360f9243d558",
+      "name": "Choose race files",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "759ccab3-748e-5674-97fa-112ef055a00d",
+              "name": "previous_gpx",
+              "type": "string",
+              "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.106\" lon=\"-30.090\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+            },
+            {
+              "id": "e3b06b3d-5591-554d-a5e6-510c9cdb9a82",
+              "name": "revised_gpx",
+              "type": "string",
+              "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.109\" lon=\"-30.091\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.118\" lon=\"-30.096\"><ele>245</ele></trkpt>\n    <trkpt lat=\"0.117\" lon=\"-30.090\"><ele>260</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+            },
+            {
+              "id": "4a79861d-d5c1-5f3b-bbf5-44994f39b08c",
+              "name": "title",
+              "type": "string",
+              "value": "Juniper Loop"
+            },
+            {
+              "id": "9f5fd111-25d0-56cf-96f3-c3ea4e94c502",
+              "name": "revision",
+              "type": "string",
+              "value": "Revision 2"
+            },
+            {
+              "id": "130500ec-add8-5b6e-b92e-c5b9db3cd66b",
+              "name": "required_stations",
+              "type": "string",
+              "value": "Pine Spring\nFox Meadow"
+            },
+            {
+              "id": "1cc09e10-6a8c-5205-b1e4-d2ab66a4779e",
+              "name": "water_stations",
+              "type": "string",
+              "value": "Pine Spring"
+            },
+            {
+              "id": "54144dfc-a271-559b-80ad-a46c271aa8b5",
+              "name": "speed_kmh",
+              "type": "number",
+              "value": 9
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "38a4ebcf-6ec7-5581-9d36-d62e98988808",
+      "name": "Compare courses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        495,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/compare",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$json.revised_gpx, reference_gpx:$json.previous_gpx}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "349cdbf8-a91c-575c-9e9b-04ece1571459",
+      "name": "Read previous waypoints",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        710,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/waypoints",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Choose race files').first().json.previous_gpx, action:'list'}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ea41b926-b0e4-584d-b413-c6eba382c644",
+      "name": "Read new waypoints",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        975,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/waypoints",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Choose race files').first().json.revised_gpx, action:'list'}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "1eb51176-77d6-56de-9974-6f23873fd69f",
+      "name": "Match station names",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "577930cf-7ed6-5a3e-a725-4a98965985e4",
+              "name": "expected",
+              "type": "array",
+              "value": "={{ $('Choose race files').first().json.required_stations.split('\\n').map(n=>n.trim()).filter(n=>n.length>0) }}"
+            },
+            {
+              "id": "a6419f98-237f-5b15-aca3-444a692c13c9",
+              "name": "water",
+              "type": "array",
+              "value": "={{ $('Choose race files').first().json.water_stations.split('\\n').map(n=>n.trim()).filter(n=>n.length>0) }}"
+            },
+            {
+              "id": "588c8a9e-b2b3-572f-a575-849f847ee7f1",
+              "name": "previous",
+              "type": "array",
+              "value": "={{ $('Read previous waypoints').first().json.report.waypoints }}"
+            },
+            {
+              "id": "2b050b0c-a707-5e82-af25-8bd87d876a38",
+              "name": "available",
+              "type": "array",
+              "value": "={{ $json.report.waypoints }}"
+            },
+            {
+              "id": "dcdff8eb-7c6e-5d63-89a5-7a97cde94bf3",
+              "name": "omitted",
+              "type": "number",
+              "value": "={{ $json.report.omitted+$('Read previous waypoints').first().json.report.omitted }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a6526ab2-33f8-5374-ad29-2029c75e582b",
+      "name": "Station list valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1420,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c75cd646-4090-51a7-a333-1b155710b4c9",
+              "leftValue": "={{ $json.omitted===0 && $json.expected.length>0 && $json.expected.length<=64 && $json.water.every((n,i)=>$json.expected.includes(n) && $json.water.indexOf(n)===i) && $json.expected.every((n,i)=>$json.expected.indexOf(n)===i && $json.previous.filter(w=>w.name===n).length<=1 && $json.available.filter(w=>w.name===n).length===1) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f0eba252-5c45-5533-8c37-bdfaf6a36b48",
+      "name": "Hold for missing stops",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1420,
+        410
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb4e6626-888e-519d-8d60-4b05f5d7144e",
+              "name": "status",
+              "type": "string",
+              "value": "Hold. Check that 1–64 required stops are unique, water stops are on that list and neither GPX exceeds 300 waypoints."
+            },
+            {
+              "id": "c95bdac6-72fa-5647-b913-c356df94af42",
+              "name": "expected",
+              "type": "array",
+              "value": "={{ $json.expected }}"
+            },
+            {
+              "id": "ddfea872-3d77-54eb-8b97-f6943e107210",
+              "name": "found",
+              "type": "array",
+              "value": "={{ $json.available.map(w=>w.name) }}"
+            },
+            {
+              "id": "7dae3604-222e-57e2-86cc-c696a33d612f",
+              "name": "water",
+              "type": "array",
+              "value": "={{ $json.water }}"
+            },
+            {
+              "id": "23aeefa5-58aa-557f-8b8d-43ffb6e04787",
+              "name": "omitted",
+              "type": "number",
+              "value": "={{ $json.omitted }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8ac70dbe-2787-5c90-8ee4-4816b54cb357",
+      "name": "Build running course",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1690,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/to_fit",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Choose race files').first().json.revised_gpx, name:$('Choose race files').first().json.title, sport:'running', speed_kmh:$('Choose race files').first().json.speed_kmh, course_points:$json.expected.map(n=>({waypoint_index:$json.available.find(w=>w.name===n).index,type:$json.water.includes(n)?'water':'aid_station'}))}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "22caa09b-0c7e-53db-906f-01a8960baef4",
+      "name": "Read back FIT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1910,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/fit_to_gpx",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({data_base64:$json.file.base64}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "18d74fb7-5280-51ef-b967-b576cbb37fcd",
+      "name": "Read FIT stops",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2130,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/waypoints",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$json.gpx,action:'list'}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "192c2ed9-329a-5c54-aebb-5d74727e21db",
+      "name": "Stops in travel order",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2370,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8a976194-3a16-5a4f-b595-be4d5b597853",
+              "leftValue": "={{ $json.report.omitted===0 && JSON.stringify($json.report.waypoints.map(w=>w.name))===JSON.stringify($('Match station names').first().json.expected) && !$('Build running course').first().json.warnings.some(w=>w.includes('multiple passes')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d52475c1-c94e-5de9-a383-c1e2ae3d2ad5",
+      "name": "Hold for FIT review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2370,
+        410
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0fdf48f-6d91-5a1c-8d94-9001888167b0",
+              "name": "status",
+              "type": "string",
+              "value": "Hold. Check the order, labels and any ambiguous placement."
+            },
+            {
+              "id": "5ae9933d-b1c3-5ecf-b2f6-3641e9c72f4a",
+              "name": "expected",
+              "type": "array",
+              "value": "={{ $('Match station names').first().json.expected }}"
+            },
+            {
+              "id": "332c1a18-34cf-5716-8ed8-5e37622449e4",
+              "name": "actual",
+              "type": "array",
+              "value": "={{ $json.report.waypoints.map(w=>w.name) }}"
+            },
+            {
+              "id": "7e1c6738-5e4c-5c7d-b55d-67e09b1ec37f",
+              "name": "warnings",
+              "type": "array",
+              "value": "={{ $('Build running course').first().json.warnings }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e352816e-d2fd-54d0-8b71-1089bcd78ebb",
+      "name": "Prepare race update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2670,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0fd22181-916d-538a-811d-d98c35a6bc35",
+              "name": "notice",
+              "type": "string",
+              "value": "={{ ['DRAFT  ·  ' + $('Choose race files').first().json.title + '  ·  ' + $('Choose race files').first().json.revision,'Use the revised course only after the organizer approves it.','Previous distance  ' + ($('Compare courses').first().json.report.reference.distance_m/1000).toFixed(2) + ' km','Revised distance  ' + ($('Compare courses').first().json.report.track.distance_m/1000).toFixed(2) + ' km','Change  ' + ($('Compare courses').first().json.report.difference.distance_m > 0 ? '+' : '') + $('Compare courses').first().json.report.difference.distance_m + ' m','Ascent change  ' + ($('Compare courses').first().json.report.difference.ascent_m == null ? 'unavailable' : ($('Compare courses').first().json.report.difference.ascent_m > 0 ? '+' : '') + $('Compare courses').first().json.report.difference.ascent_m + ' m'),'Start moved  ' + $('Compare courses').first().json.report.start_separation_m + ' m','Finish moved  ' + $('Compare courses').first().json.report.finish_separation_m + ' m','Stops in order  ' + $json.report.waypoints.map(w=>w.name).join(' → '),'Water stops  ' + ($('Match station names').first().json.water.join(', ') || 'none selected'),...$('Match station names').first().json.available.filter(w=>$('Match station names').first().json.expected.includes(w.name) && $('Match station names').first().json.previous.some(p=>p.name===w.name && (p.lat!==w.lat || p.lon!==w.lon))).map(w=>w.name+' moved.'),'FIT notes  ' + $('Build running course').first().json.warnings.join(' '),'Check the updated map for changes between the start and finish.'].join('\\n') }}"
+            },
+            {
+              "id": "328aac71-d909-5777-87b0-4d86c5acc4ed",
+              "name": "fit",
+              "type": "string",
+              "value": "={{ $('Build running course').first().json.file.base64 }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7e9a06cf-18a5-505c-b976-f91067728105",
+      "name": "Download notice",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        3100,
+        55
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "notice",
+        "binaryPropertyName": "update",
+        "options": {
+          "fileName": "update.txt"
+        }
+      }
+    },
+    {
+      "id": "aed93f6b-44ba-5298-bb56-1f70af27d61a",
+      "name": "Download course",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        3100,
+        285
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "fit",
+        "binaryPropertyName": "course",
+        "options": {
+          "fileName": "course.fit",
+          "mimeType": "application/octet-stream"
+        }
+      }
+    },
+    {
+      "id": "26712432-f2a1-5e09-9e30-11f74c954fcf",
+      "name": "Make route card",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2820,
+        540
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/pdf",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Choose race files').first().json.revised_gpx, title:$('Choose race files').first().json.title}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "47191b34-5a45-5879-b9c3-71ff34f0f3a7",
+      "name": "Download A4 card",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        3100,
+        540
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "file.base64",
+        "binaryPropertyName": "card",
+        "options": {
+          "fileName": "card.pdf",
+          "mimeType": "application/pdf"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Choose race files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose race files": {
+      "main": [
+        [
+          {
+            "node": "Compare courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare courses": {
+      "main": [
+        [
+          {
+            "node": "Read previous waypoints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read previous waypoints": {
+      "main": [
+        [
+          {
+            "node": "Read new waypoints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read new waypoints": {
+      "main": [
+        [
+          {
+            "node": "Match station names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match station names": {
+      "main": [
+        [
+          {
+            "node": "Station list valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Station list valid": {
+      "main": [
+        [
+          {
+            "node": "Build running course",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for missing stops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build running course": {
+      "main": [
+        [
+          {
+            "node": "Read back FIT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read back FIT": {
+      "main": [
+        [
+          {
+            "node": "Read FIT stops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read FIT stops": {
+      "main": [
+        [
+          {
+            "node": "Stops in travel order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stops in travel order": {
+      "main": [
+        [
+          {
+            "node": "Prepare race update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for FIT review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare race update": {
+      "main": [
+        [
+          {
+            "node": "Download notice",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download course",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Make route card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make route card": {
+      "main": [
+        [
+          {
+            "node": "Download A4 card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  }
+}

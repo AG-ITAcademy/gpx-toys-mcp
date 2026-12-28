@@ -1,0 +1,1040 @@
+{
+  "info": {
+    "name": "GPX Toys | Race, hike and create · MCP over HTTP",
+    "description": "Run one folder at a time in order, as one iteration, in a private workspace with **No environment**. The built-in Juniper Loop example is fictional. Do not navigate this route. No credentials or file picker needed. No site is updated and nothing is published.\n\nThis manual run sends inline GPX to GPX Toys. Reviewers can see the results and scripts. Use only a permitted, sanitized route. Postman may keep requests and responses. Three provider requests skip by default. You can enable each separately with a private JSON data file. Read the guide before enabling them.\n\n[Runner guide and output decoder](https://github.com/AG-ITAcademy/gpx-toys-mcp/tree/main/workflows/postman) · [API](https://gpx.toys/gpx-api) · [MCP](https://gpx.toys/gpx-mcp-server) · [Privacy](https://gpx.toys/privacy) · [Terms](https://gpx.toys/terms)\n\nThese are stateless MCP tools/call requests over HTTP. The companion GPX Toys MCP collection offers Postman's interactive tool browser.",
+    "schema": "https://schema.postman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "juniperLoop",
+      "type": "string",
+      "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.109\" lon=\"-30.091\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.118\" lon=\"-30.096\"><ele>245</ele></trkpt>\n    <trkpt lat=\"0.117\" lon=\"-30.090\"><ele>260</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+    },
+    {
+      "key": "juniperPrior",
+      "type": "string",
+      "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.106\" lon=\"-30.090\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "(() => {",
+          "// Manual runs only. All intermediate data stays in run-scoped variables.",
+          "const operations = {\"1.1\": \"compare\", \"1.2\": \"waypoints\", \"1.3\": \"waypoints\", \"1.4\": \"to_fit\", \"1.5\": \"fit_to_gpx\", \"1.6\": \"waypoints\", \"1.7\": \"pdf\", \"2.1\": \"pace\", \"2.2\": \"daylight\", \"2.3\": \"route_conditions\", \"2.4\": \"snow_cover\", \"2.5\": \"mobile_coverage\", \"3.1\": \"poster\", \"3.2\": \"animation\", \"3.3\": \"video\"};",
+          "const mcp = true;",
+          "const step = pm.info.requestName.split(' ')[0];",
+          "const op = operations[step];",
+          "const key = 'gpxToys.' + pm.info.iteration + '.';",
+          "const read = k => pm.variables.get(key + k);",
+          "const write = (k,v) => pm.variables.set(key + k,v);",
+          "const data = pm.iterationData;",
+          "const yes = k => data.get(k) === true;",
+          "const input = (k, fallback) => data.has(k) ? data.get(k) : fallback;",
+          "function requireValue(ok, message) {",
+          "  if (!ok) throw new Error(message);",
+          "}",
+          "function text(value, message) {",
+          "  requireValue(typeof value === 'string' && value.trim() !== '' && !value.includes('{{'), message);",
+          "  return value;",
+          "}",
+          "function number(k, fallback, min, max) {",
+          "  const x = input(k, fallback);",
+          "  requireValue(typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max, 'Check the number for '+k);",
+          "  return x;",
+          "}",
+          "function payload() {",
+          "  requireValue(op, 'Use the original request names.');",
+          "  const personal = data.has('gpx') || data.has('previousGpx');",
+          "  requireValue(!personal || yes('approveGpxToys'), 'Set approveGpxToys to true only for data you may send to GPX Toys.');",
+          "  const gpx = text(personal ? data.get('gpx') : pm.collectionVariables.get('juniperLoop'), 'Provide GPX XML.');",
+          "  const title = text(input('title', personal ? 'Course' : 'Juniper Loop'), 'Use a short, public title.');",
+          "  const args = {gpx};",
+          "  if (step.startsWith('1.')) requireValue(Buffer.byteLength(title,'utf8')<=31,'Use at most 31 UTF-8 bytes for the FIT course title.');",
+          "  if (op==='poster') requireValue([...title].length<=65,'Use up to 65 characters for the poster title.');",
+          "  if (step === '1.1') {",
+          "    write('race', null);",
+          "    args.reference_gpx = text(personal ? data.get('previousGpx') : pm.collectionVariables.get('juniperPrior'), 'Provide previousGpx for the comparison.');",
+          "    write('previous', args.reference_gpx);",
+          "  } else if (step.startsWith('1.')) {",
+          "    const race = read('race');",
+          "    requireValue(race && race.next === step, 'Start at Compare both courses and check each result.');",
+          "    if (step === '1.2') args.gpx = read('previous');",
+          "    if (step === '1.4') {",
+          "      args.name = title;",
+          "      args.sport = 'running';",
+          "      args.speed_kmh = number('runKmh', 9, 0.1, 100);",
+          "      args.course_points = race.stations.map(s => ({waypoint_index:s.index, type:!personal && s.name==='Pine Spring'?'water':'aid_station'}));",
+          "    }",
+          "    if (step === '1.5') return {data_base64:race.fit};",
+          "    if (step === '1.6') args.gpx = race.roundTrip;",
+          "    if (step === '1.7') args.title = title;",
+          "  } else if (step === '2.1') {",
+          "    write('plan',null);",
+          "    write('daylight',null);",
+          "    args.speed_kmh = number('walkKmh',4,0.1,30);",
+          "    args.minutes_per_100m = number('climbMinutes',10,0,500);",
+          "    args.stop_minutes = number('stopMinutes',15,0,60000);",
+          "    const start = input('startUtc', new Date(Math.ceil((Date.now()+3600000)/3600000)*3600000).toISOString());",
+          "    requireValue(typeof start==='string' && /^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d{1,3})?)?Z$/.test(start) && Number.isFinite(Date.parse(start)), 'Provide startUtc in ISO 8601 UTC, ending in Z.');",
+          "    write('start', start);",
+          "  } else if (step.startsWith('2.')) {",
+          "    const plan = read('plan');",
+          "    requireValue(plan && (step==='2.2' || read('daylight')), 'Run the Hike planner folder from the start.');",
+          "    if (step === '2.2' || step === '2.3') {",
+          "      args.start_time = plan.start;",
+          "      args.duration_hours = plan.hours;",
+          "    }",
+          "    if (op === 'route_conditions') Object.assign(args,{allow_external: true, include_terrain:false});",
+          "    if (op === 'snow_cover') args.allow_external=true;",
+          "    if (op === 'mobile_coverage') Object.assign(args,{allow_external:true,include_predictions:yes('predictions4g'),radius_m:1000,network:'all'});",
+          "  } else if (op === 'poster') {",
+          "    args.title = title;",
+          "    args.theme = 'vintage';",
+          "  } else {",
+          "    args.seconds = 4;",
+          "    args.orientation = 'portrait';",
+          "    if (op === 'video') args.camera = 'overview';",
+          "  }",
+          "  if (op === 'waypoints') args.action='list';",
+          "  return args;",
+          "}",
+          "const consent = {route_conditions:'weather', snow_cover:'snow', mobile_coverage:'mobile'}[op];",
+          "pm.variables.set('gpxToysRequest','{}');",
+          "if (consent && !yes(consent)) {",
+          "  console.info('Skipped '+op+' because '+consent+' is off.');",
+          "  pm.execution.skipRequest();",
+          "} else {",
+          "  try {",
+          "    const args = payload();",
+          "    const id = Number(step.replace('.',''));",
+          "    const body = mcp ? {jsonrpc:'2.0', id, method:'tools/call', params:{name:'gpx_'+op, arguments:args, _meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28'}}} : args;",
+          "    const raw = JSON.stringify(body);",
+          "    requireValue(!raw.includes('{{'), 'Remove Postman variable references from input.');",
+          "    pm.variables.set('gpxToysRequest',raw);",
+          "  } catch (error) {",
+          "    pm.test('Check the input and run the complete folder', () => { throw error; });",
+          "    pm.execution.skipRequest();",
+          "  }",
+          "}",
+          "})();"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "(() => {",
+          "const operations = {\"1.1\": \"compare\", \"1.2\": \"waypoints\", \"1.3\": \"waypoints\", \"1.4\": \"to_fit\", \"1.5\": \"fit_to_gpx\", \"1.6\": \"waypoints\", \"1.7\": \"pdf\", \"2.1\": \"pace\", \"2.2\": \"daylight\", \"2.3\": \"route_conditions\", \"2.4\": \"snow_cover\", \"2.5\": \"mobile_coverage\", \"3.1\": \"poster\", \"3.2\": \"animation\", \"3.3\": \"video\"};",
+          "const mcp = true;",
+          "const step = pm.info.requestName.split(' ')[0];",
+          "const op = operations[step];",
+          "const key = 'gpxToys.' + pm.info.iteration + '.';",
+          "const read = k => pm.variables.get(key + k);",
+          "const write = (k,v) => pm.variables.set(key + k,v);",
+          "const rows = [];",
+          "const add = (name,value) => rows.push({name, value:String(value)});",
+          "const km = n => (n/1000).toFixed(2)+' km';",
+          "const signed = n => n == null ? 'unknown' : (n>0?'+':'')+Math.round(n)+' m';",
+          "const clock = v => v.slice(0,16).replace('T',' ')+' UTC';",
+          "const display = (v,unit) => v == null ? 'unknown' : v+' '+unit;",
+          "const check = (v,message) => pm.expect(!!v,message).to.equal(true);",
+          "function saveFile(d, ext, mime, prefix) {",
+          "  const f=d.file;",
+          "  check(f && f.name.endsWith('.'+ext) && f.media_type===mime && typeof f.base64==='string' && f.base64.length>100, 'Check the file response and its media type');",
+          "  check(f.base64.startsWith(prefix), 'File signature mismatch');",
+          "  const b=Buffer.from(f.base64,'base64');",
+          "  if (ext==='fit') check(b.toString('ascii',8,12)==='.FIT' && b.length===b[0]+b.readUInt32LE(4)+2, 'Invalid FIT header or length');",
+          "  if (ext==='mp4') check(b.toString('ascii',4,8)==='ftyp','Invalid MP4 signature');",
+          "  if (ext==='png') check(b.readUInt32BE(16)===1200 && b.readUInt32BE(20)===1500, 'Unexpected poster size');",
+          "  add('File',f.name+' · '+mime);",
+          "  if (ext==='png') add('Next','Save the response and decode the image before posting.');",
+          "  if (ext==='mp4') add('Preview','Portrait · 4 seconds · silent. Review the route before sharing.');",
+          "  return f.base64;",
+          "}",
+          "function compareSummary(c) {",
+          "  add('New distance',km(c.track.distance_m));",
+          "  add('Distance change',signed(c.difference.distance_m));",
+          "  add('Climbing change',signed(c.difference.ascent_m));",
+          "  add('Start moved',display(c.start_separation_m,'m'));",
+          "  add('Finish moved',display(c.finish_separation_m,'m'));",
+          "}",
+          "function pointDistance(a,b) {",
+          "  const rad=Math.PI/180;",
+          "  const h=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;",
+          "  return Math.round(12742000*Math.asin(Math.sqrt(Math.min(1,h))));",
+          "}",
+          "function raceResult(d,r) {",
+          "  const race=step==='1.1'?{}:read('race');",
+          "  if (step==='1.1') {",
+          "    check(r && Number.isFinite(r.difference.distance_m), 'Missing distance comparison');",
+          "    race.changes=r;",
+          "    compareSummary(r);",
+          "  } else if (op==='waypoints') {",
+          "    check(r && !r.omitted && r.count===r.waypoints.length, 'Use a complete, untruncated waypoint list');",
+          "    const stops = r.waypoints;",
+          "    if (step==='1.2') {",
+          "      race.old=stops;",
+          "      add('Previous stops',stops.length);",
+          "    } else if (step==='1.3') {",
+          "      const expected=pm.iterationData.has('aidStations') ? pm.iterationData.get('aidStations') : race.old.map(s=>s.name);",
+          "      check(Array.isArray(expected) && expected.length>0 && expected.length<=64 && expected.every(n=>typeof n==='string' && n.trim()) && new Set(expected).size===expected.length, 'Supply 1–64 unique station names in course order');",
+          "      race.stations=expected.map((name,i)=>{",
+          "        const matches=stops.filter(s=>s.name===name);",
+          "        check(matches.length===1,'Missing or ambiguous station '+(i+1));",
+          "        const old=race.old.filter(s=>s.name===name);",
+          "        return {...matches[0],change:old.length===1 ? 'moved '+pointDistance(old[0],matches[0])+' m' : 'verify new location'};",
+          "      });",
+          "      race.omitted=race.old.filter(s=>!expected.includes(s.name)).length;",
+          "      race.stations.forEach((s,i)=>add('Stop '+(i+1),s.name+' · '+s.change));",
+          "      add('Prior waypoints outside selection',race.omitted);",
+          "    } else {",
+          "      check(stops.length===race.stations.length,'Number of stations changed in FIT');",
+          "      stops.forEach((s,i)=>check(s.name===race.stations[i].name,'Station order or name changed at stop '+(i+1)));",
+          "      add('FIT verified',stops.length+' names in order');",
+          "      delete race.roundTrip;",
+          "    }",
+          "  } else if (op==='to_fit') {",
+          "    race.fit=saveFile(d,'fit','application/octet-stream','');",
+          "  } else if (op==='fit_to_gpx') {",
+          "    check(typeof d.gpx==='string' && d.gpx.includes('<trkpt'), 'FIT has no track');",
+          "    delete race.fit;",
+          "    race.roundTrip=d.gpx;",
+          "    add('Next','Compare the recovered stops against the approved list.');",
+          "  } else if (op==='pdf') {",
+          "    compareSummary(race.changes);",
+          "    race.stations.forEach((s,i)=>add('FIT stop '+(i+1),s.name+' · '+s.change));",
+          "    add('Prior waypoints outside selection',race.omitted);",
+          "    saveFile(d,'pdf','application/pdf','JVBER');",
+          "    add('Before release','Review the full route, stops and device file with the organizer.');",
+          "    write('race',null);",
+          "    write('previous',null);",
+          "    return;",
+          "  }",
+          "  race.next='1.'+(Number(step.split('.')[1])+1);",
+          "  write('race',race);",
+          "}",
+          "function hiking(r) {",
+          "  check(r, 'Missing report');",
+          "  if (op==='pace') {",
+          "    const hours=r.estimated_s/3600;",
+          "    check(hours>=0.05 && hours<=216, 'Estimated duration must be between 3 minutes and 216 hours');",
+          "    write('plan',{start:read('start'),hours});",
+          "    add('Duration',Math.round(hours*60)+' minutes');",
+          "    add('Climbing time',display(Math.round(r.climbing_s/60),'min'));",
+          "    add('Start',clock(read('start')));",
+          "    return;",
+          "  }",
+          "  if (op==='daylight' || op==='route_conditions') {",
+          "    const p=r.departures[0];",
+          "    check(p.checkpoints.length===9 && Number.isFinite(p.dark_checkpoints), 'Expected nine checkpoints');",
+          "    if (op==='daylight') write('daylight',true);",
+          "    add('Estimated finish',clock(p.finish));",
+          "    add('Outside daylight',p.dark_checkpoints+' of 9');",
+          "    for (const pt of p.checkpoints) {",
+          "      let detail=pt.daylight?'daylight':'dark';",
+          "      if (op==='route_conditions') detail+=' · '+[display(pt.temperature_c,'°C'),display(pt.wind_kmh,'km/h wind'),display(pt.precipitation_mm,'mm')].join(' · ');",
+          "      add(km(pt.distance_m)+' · '+clock(pt.arrival),detail);",
+          "    }",
+          "    if (op==='route_conditions') add('Forecast','MET Norway · approximate checkpoint arrivals');",
+          "  } else if (op==='snow_cover') {",
+          "    check(r.checkpoints.length===9, 'Expected nine observation results');",
+          "    r.checkpoints.forEach((pt,i)=>add('Point '+(i+1), (pt.date||'Undated')+' · '+(pt.status||'unknown').replace(/_/g,' ')));",
+          "    add('NASA observations','Cloud and missing data leave snow cover unknown. Conditions can change after the observation date.');",
+          "  } else if (op==='mobile_coverage') {",
+          "    check(Number.isInteger(r.tests) && r.tests>=0, 'Missing test count');",
+          "    add('Nearby tests',r.tests+(r.truncated?' · partial':''));",
+          "    add('Evidence',r.evidence.replace(/_/g,' '));",
+          "    Object.entries(r.by_network).forEach(([network,n])=>add(network,n+' tests'));",
+          "    (r.predictions_4g||[]).forEach(p=>add(p.credit||p.country,p.status.replace(/_/g,' ')));",
+          "    add('RTR-NetTest',r.since+' onward · '+r.licence);",
+          "    add('Limit','Missing observations leave signal unknown. Tests and estimates cannot guarantee emergency calls.');",
+          "  }",
+          "}",
+          "pm.test(pm.info.requestName+' · check result', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const envelope=pm.response.json();",
+          "  if (mcp) {",
+          "    check(envelope.jsonrpc==='2.0' && envelope.id===Number(step.replace('.','')),'Unexpected JSON-RPC response');",
+          "    check(!envelope.error && envelope.result && envelope.result.isError===false, 'MCP call failed. Check the returned error and permissions.');",
+          "  }",
+          "  const d=mcp ? envelope.result.structuredContent : envelope;",
+          "  check(d && d.source && d.source.service==='GPX Toys','Expected GPX Toys data');",
+          "  if (step.startsWith('1.')) raceResult(d,d.report);",
+          "  if (step.startsWith('2.')) hiking(d.report);",
+          "  if (op==='poster') saveFile(d,'png','image/png','iVBOR');",
+          "  if (op==='animation'||op==='video') saveFile(d,'mp4','video/mp4','AAAA');",
+          "  const template='<style>body{font:15px system-ui;color:#153332;background:#fff;margin:25px}main{max-width:740px}h2{font-size:22px}small{color:#00675e}section{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #dfece8}span{text-align:right}p{color:#47615f}</style><main><small>GPX Toys</small><h2>{{title}}</h2>{{#each rows}}<section><b>{{name}}</b><span>{{value}}</span></section>{{/each}}{{#each warnings}}<p>{{this}}</p>{{/each}}</main>';",
+          "  const preview=op==='poster' ? '<img alt=\"Course poster\" style=\"max-width:min(100%,520px)\" src=\"data:image/png;base64,{{media}}\">' :",
+          "    (op==='animation'||op==='video') ? '<video muted controls playsinline style=\"max-width:min(100%,460px)\" src=\"data:video/mp4;base64,{{media}}\"></video>' : '';",
+          "  pm.visualizer.set(template+preview, {title:pm.info.requestName.slice(4),rows,warnings:d.warnings||[],media:preview?d.file.base64:null});",
+          "});",
+          "})();"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Race organizer",
+      "description": "Compare two approved versions, match aid stations by name, export a running FIT and verify the stops in that file before making a participant PDF. The comparison covers statistics and endpoints. Inspect the whole route before release.",
+      "item": [
+        {
+          "name": "1.1 Compare both courses",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_compare"
+              }
+            ],
+            "description": "Distance, ascent, descent and endpoint changes for the new course versus the previous course. For Juniper Loop, expect 325.78 m more distance and 30 m more ascent.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.2 Read prior stops",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_waypoints"
+              }
+            ],
+            "description": "Get named stops in the older version. The runner defaults to these names as the expected set.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.3 Check the revised stops",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_waypoints"
+              }
+            ],
+            "description": "Each expected stop must be unique in the revised GPX. Confirm any moved, added or removed stops. In the demo Fox Meadow moved, while Pine Spring stayed in place.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.4 Export a running course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_to_fit"
+              }
+            ],
+            "description": "Only selected waypoints become course points. Save this response as fit.json. Check the planned times and sensor warnings.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.5 Read the exported FIT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_fit_to_gpx"
+              }
+            ],
+            "description": "Convert the actual FIT from this run to GPX for a second check.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.6 Verify names and order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_waypoints"
+              }
+            ],
+            "description": "A missing or reordered stop blocks the card. Names must match exactly.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.7 Prepare a participant card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_pdf"
+              }
+            ],
+            "description": "Save the A4 card as card.json. The Visualize tab shows the change summary and verified aid stations. Confirm the full track and stop locations before release.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hike planner",
+      "description": "Estimate effort and daylight. Optionally add weather at arrival, recent observed ground snow, and nearby mobile tests or regional 4G estimates. These are planning aids. Missing observations mean unknown. Never rely on estimates for emergency calls.",
+      "item": [
+        {
+          "name": "2.1 Estimate duration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_pace"
+              }
+            ],
+            "description": "Walking speed, extra climbing time and stops are configurable.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.2 Check daylight at nine arrivals",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_daylight"
+              }
+            ],
+            "description": "Uses the estimated duration from the previous request and a UTC start. It does not account for terrain shadows.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.3 Arrival weather · opt in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_route_conditions"
+              }
+            ],
+            "description": "Needs weather=true. MET Norway receives rounded locations and heights. No extra terrain tiles are requested.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.4 Observed ground snow · opt in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_snow_cover"
+              }
+            ],
+            "description": "Needs snow=true. NASA receives regional tile requests. Clouds and missing pixels stay unknown.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.5 Mobile evidence · opt in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_mobile_coverage"
+              }
+            ],
+            "description": "Needs mobile=true. RTR-NetTest receives a coarse rectangle. predictions4g=true also permits BNetzA or OFCOM to receive map bounds, when applicable. Check observation dates and sources.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activity creator",
+      "description": "Make three private media files from the same route. Choose a track with elevations for the animated profile. Each response contains inline file data. Review the rendered content for sensitive locations before sharing.",
+      "item": [
+        {
+          "name": "3.1 Design a portrait poster",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_poster"
+              }
+            ],
+            "description": "Save this response as poster.json for a 1200 × 1500 PNG.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.2 Animate the elevation profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_animation"
+              }
+            ],
+            "description": "Save this response as profile.json for a silent portrait MP4.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.3 Render a route overview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2026-07-28"
+              },
+              {
+                "key": "MCP-Method",
+                "value": "tools/call"
+              },
+              {
+                "key": "MCP-Name",
+                "value": "gpx_video"
+              }
+            ],
+            "description": "Save this response as route.json for a silent portrait MP4. Review the visible geometry before sharing.\n\nRun the entire folder in order. The pre-request script builds the JSON payload in memory. All inputs are described in the collection guide.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{gpxToysRequest}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gpx.toys/mcp",
+              "protocol": "https",
+              "host": [
+                "gpx",
+                "toys"
+              ],
+              "path": [
+                "mcp"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

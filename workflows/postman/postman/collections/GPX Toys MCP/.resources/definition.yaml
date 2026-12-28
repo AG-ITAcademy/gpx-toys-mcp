@@ -1,0 +1,11 @@
+$kind: collection
+description: |-
+  # GPX Toys MCP
+
+  Check a race course, plan a hike or make a route poster. The public GPX Toys server accepts Streamable HTTP at https://gpx.toys/mcp without an API key.
+
+  Start by calling `gpx_guide` with `{"language":"en","topic":"reduce"}`. For a route example, open **Connect to GPX Toys** and copy the fictional input into `gpx_analyze`.
+
+  Only submit a route with permission. Files may contain locations, timestamps and readings. Keep optional provider requests and viewer links off unless approved. The server returns files as inline base64. Client limits may affect large files.
+
+  [Three workflows](https://github.com/AG-ITAcademy/gpx-toys-mcp/tree/main/workflows/postman) · [MCP guide](https://gpx.toys/gpx-mcp-server) · [Privacy](https://gpx.toys/privacy) · [Terms](https://gpx.toys/terms)

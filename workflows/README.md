@@ -1,4 +1,53 @@
-# Prepare a race course with GPX Toys
+# GPX Toys automations
+
+Choose [Google Antigravity](../antigravity/), [Postman](postman/), [n8n](n8n/) or the [terminal](#run-from-a-terminal). All three workflows include fictional inputs. The [smaller race example](#prepare-a-race-course-with-gpx-toys) also works with Make.
+
+## Run from a terminal
+
+Download or clone this repository. From its root, run any one command with Python 3.10 or later. [The runner](run_journey.py) uses the hosted GPX Toys MCP service over HTTPS. No extra dependencies or credentials are required.
+
+```sh
+python workflows/run_journey.py race
+python workflows/run_journey.py hike
+python workflows/run_journey.py story
+```
+
+| Folder | Expected result for the fictional [Juniper Loop](../antigravity/assets/juniper-loop.gpx) |
+|---|---|
+| `gpx-race` | Open `changes.html` to see the extra 326 m, 30 m of additional climbing and the relocated Fox Meadow stop. Check `course.fit` on your device and review `route-card.pdf`. |
+| `gpx-hike` | Open `hike.html` to compare two fixed departures on 14 March 2026. Zero of nine morning checkpoints and four of nine evening checkpoints are dark. `details.json` holds the evidence. |
+| `gpx-story` | Preview `poster.png`, `profile.mp4` and `route.mp4`. Edit `caption.txt` before sharing. Both clips are silent, four seconds long and 320 × 480. |
+
+Results stay in a new local folder. To repeat a run, choose a fresh name with `--out second-run`. The built-in files are fictional and unsuitable for navigation. The samples make no third-party lookups.
+
+### Use your own GPX
+
+These commands send the selected documents to **gpx.toys**. Review all coordinates, timestamps, names and sensors first. Use only files you have permission to send. Keep outputs private, including the JSON evidence. No command posts results publicly.
+
+```sh
+python workflows/run_journey.py race --gpx revised.gpx --previous original.gpx --stop 0:water --stop 1:aid_station --title "Spring Run" --allow-upload --out race-review
+python workflows/run_journey.py hike --gpx trek.gpx --hours 5 --allow-upload --out hiking-plan
+python workflows/run_journey.py story --gpx ride.gpx --theme minimal --seconds 6 --allow-upload --out ride-art
+```
+
+- **Race** — Select up to 64 waypoint indices from the new GPX, starting at zero, in course order. Use distinct names up to 31 UTF-8 bytes. The runner verifies track point count and stop names in order after conversion. Check the course geometry separately. The planned running speed defaults to 9 km/h if times are unusable. Adjust with `--speed`.
+- **Hike** — The default for your file is the next whole UTC hour. Use `--start` with an ISO timestamp including its UTC offset. Add `--compare-start` for a second departure. The report assumes even pace and shows UTC. Allow for terrain shadows and delays.
+- **Story** — Use a track with complete elevations. Choose `minimal`, `dark` or `vintage` for the poster and 2–6 seconds for each clip.
+
+### Optional hiking checks
+
+Each flag opts into one additional lookup. Leave it out to skip that provider.
+
+| Flag | Data shared through GPX Toys |
+|---|---|
+| `--weather` | Rounded checkpoint locations and elevations with MET Norway for arrival forecasts |
+| `--snow` | Approximate map tiles with NASA GIBS to check recent ground observations |
+| `--signal` | A regional search area with RTR-NetTest for historical phone tests |
+| `--predict-4g` with `--signal` | Regional map bounds with BNetzA in Germany or OFCOM in Switzerland if no nearby tests are available |
+
+Unrequested and unavailable lookups are labeled. Cloud can hide snow. Observations may predate the trip. Historical tests and predictions cannot establish current reception or emergency access. Always check local conditions.
+
+## Prepare a race course with GPX Toys
 
 Pick a template and try the fictional **Juniper Loop**. One GPX file supplies the track, a water stop called Pine Spring and an aid station called Fox Meadow. You can measure the route, load the stops into a FIT course and turn the outline into a printable poster.
 

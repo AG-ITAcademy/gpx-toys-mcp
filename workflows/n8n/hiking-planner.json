@@ -1,0 +1,766 @@
+{
+  "name": "Plan a hike with arrival weather, daylight, snow and mobile coverage",
+  "description": "Estimate daylight and optional conditions at nine checkpoints. Separate arrival forecasts from observed ground snow, past phone tests and outdoor 4G predictions.",
+  "nodes": [
+    {
+      "id": "b393a5c4-50fe-5a15-98b2-e99da589771c",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -150
+      ],
+      "parameters": {
+        "content": "## Plan a hike with arrival weather, daylight, snow and mobile coverage\n\nTry **Execute workflow** with this fictional offshore route. Never navigate this example.\n\n### Plan a trip\nEdit **Plan hike** in a private copy. Paste GPX text, specify total hours and enter an ISO departure with a UTC offset or Z. A blank departure uses the next UTC hour. The report shows UTC and the departure offset.\n\n### Optional sources\nOnly enable lookups you approve. MET Norway receives rounded points and heights. NASA receives regional tile and date requests. RTR receives regional bounds. Where supported, 4G fallback sends rounded bounds to German or Swiss map services.\n\nOpen **Download briefing** → **Binary**. Check current local information independently. No API key needed.\n\nUse only a route you have permission to share. Your n8n workspace and GPX Toys receive the GPX text. This workflow never publishes or emails files.",
+        "color": 1,
+        "width": 500,
+        "height": 710
+      }
+    },
+    {
+      "id": "08c41fac-1654-5f55-bbd4-b65257f7c639",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "dd9abd50-ea17-5dd6-9b3a-8a88879ad501",
+      "name": "Trip schedule",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -150
+      ],
+      "parameters": {
+        "content": "### 1 · Set a realistic duration\nAllow for stops. The schedule assumes constant pace. Optional sources start off. Daylight works without weather data.",
+        "color": 7,
+        "width": 680,
+        "height": 550
+      }
+    },
+    {
+      "id": "f50ca58f-ee65-5bc3-8167-60542c653fab",
+      "name": "Weather permission",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        710,
+        -150
+      ],
+      "parameters": {
+        "content": "### 2 · Arrival weather\nEnable weather to check MET Norway at the nine arrival times. Forecasts cover a limited window. Terrain lookup stays off.",
+        "color": 7,
+        "width": 490,
+        "height": 560
+      }
+    },
+    {
+      "id": "11f1d366-a97e-54a8-bd2d-9a020aad4a27",
+      "name": "Snow permission",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1230,
+        -150
+      ],
+      "parameters": {
+        "content": "### 3 · Observed ground snow\nEnable snow to check NASA satellite observations from the last five UTC days. Cloud and unknown pixels are inconclusive.",
+        "color": 7,
+        "width": 490,
+        "height": 560
+      }
+    },
+    {
+      "id": "cee803db-5fc1-56d8-acc9-c8e9af46515e",
+      "name": "Signal permission",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1750,
+        -150
+      ],
+      "parameters": {
+        "content": "### 4 · Signal evidence\nEnable mobile for nearby tests. Additionally enable predictions for a German or Swiss 4G fallback where available. Missing tests cannot establish a dead zone.",
+        "color": 7,
+        "width": 490,
+        "height": 560
+      }
+    },
+    {
+      "id": "46b80038-7c4c-56fc-a929-a12496650fbf",
+      "name": "Trip summary",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2270,
+        -150
+      ],
+      "parameters": {
+        "content": "### 5 · Keep the briefing\nOpen Trip evidence to inspect warnings and provider details. Download the plain text report. Verify conditions, maps and a communication plan independently.",
+        "color": 7,
+        "width": 920,
+        "height": 560
+      }
+    },
+    {
+      "id": "2a748091-d803-54d4-9649-a1c7529ad446",
+      "name": "Plan hike",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        250,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c6a42ae-530c-5607-a1db-fb89ef4fa93e",
+              "name": "gpx",
+              "type": "string",
+              "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.109\" lon=\"-30.091\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.118\" lon=\"-30.096\"><ele>245</ele></trkpt>\n    <trkpt lat=\"0.117\" lon=\"-30.090\"><ele>260</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+            },
+            {
+              "id": "6579e13f-aa1e-5b18-81ea-5a9f28ea4290",
+              "name": "title",
+              "type": "string",
+              "value": "Juniper Loop"
+            },
+            {
+              "id": "85b84407-cde1-5a6c-8f4b-f8e4f478ae80",
+              "name": "departure",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "68362134-690c-5245-8571-311128b36a78",
+              "name": "hours",
+              "type": "number",
+              "value": 2
+            },
+            {
+              "id": "45e35419-f3d5-53f7-86f3-a69db68eb3cb",
+              "name": "weather",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "1bc7893c-631a-50c9-8fcb-56fbe26501a7",
+              "name": "snow",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "32255dfe-8a17-5153-9ac0-bd51140f944d",
+              "name": "mobile",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "8b2d4dd5-55aa-5a8e-8754-8eb233e96d83",
+              "name": "predictions",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "17c61f52-9b63-5890-8771-bcf2c1533f77",
+      "name": "Estimate daylight",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        470,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/daylight",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$json.gpx, start_time:$json.departure.trim() || null, duration_hours:$json.hours}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "d3eb72e8-c479-5020-bc9f-c8c64349c1bf",
+      "name": "Weather allowed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        755,
+        150
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7853f0b4-c082-5f4b-ac1f-686893705ef1",
+              "leftValue": "={{ $('Plan hike').first().json.weather === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0df0d2a9-7ee1-515e-a0ef-aaaa1b30c2ae",
+      "name": "Check arrival weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        990,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/route_conditions",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Plan hike').first().json.gpx, duration_hours:$('Plan hike').first().json.hours, start_time:$json.report.departures[0].start, allow_external:$('Plan hike').first().json.weather, include_terrain:false}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "cdfee332-474f-50b3-b31c-ed21c1cd6830",
+      "name": "Snow allowed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1270,
+        150
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ce08a909-35c6-5604-9611-81d1c4dbc808",
+              "leftValue": "={{ $('Plan hike').first().json.snow === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a731c84f-6da6-57fe-99e5-89aeb33c1350",
+      "name": "Read observed snow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1510,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/snow_cover",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Plan hike').first().json.gpx, allow_external:$('Plan hike').first().json.snow}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6104c614-633d-5b93-b740-8b45fc9efd9e",
+      "name": "Phone tests allowed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1790,
+        150
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "562e6df9-b304-5ad0-8341-8824690a8e57",
+              "leftValue": "={{ $('Plan hike').first().json.mobile === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8277036d-b11e-5abd-855b-00c2ae606457",
+      "name": "Check nearby tests",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2030,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/mobile_coverage",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Plan hike').first().json.gpx, allow_external:$('Plan hike').first().json.mobile, include_predictions:$('Plan hike').first().json.predictions, radius_m:1000, network:'all'}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8d8e5c30-3589-50e9-8e6b-25536dcb7c7a",
+      "name": "Trip evidence",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2320,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d80cb32-5149-5cfa-be34-fd9384ab7338",
+              "name": "departure",
+              "type": "string",
+              "value": "={{ $('Plan hike').first().json.departure.trim() }}"
+            },
+            {
+              "id": "533b560e-3fc9-5398-9f74-0febc0f352d1",
+              "name": "daylight",
+              "type": "object",
+              "value": "={{ $('Estimate daylight').first().json.report.departures[0] }}"
+            },
+            {
+              "id": "65d611dd-94a8-5453-9fec-590e81208880",
+              "name": "weather",
+              "type": "object",
+              "value": "={{ !$('Plan hike').first().json.weather ? {state:'skipped'} : ($('Check arrival weather').first().json.report ? {state:'received',report:$('Check arrival weather').first().json.report,warnings:$('Check arrival weather').first().json.warnings} : {state:'unavailable'}) }}"
+            },
+            {
+              "id": "7c38ff2b-7cc2-5bfb-a9eb-fd1b9cf8bfe3",
+              "name": "snow",
+              "type": "object",
+              "value": "={{ !$('Plan hike').first().json.snow ? {state:'skipped'} : ($('Read observed snow').first().json.report ? {state:'received',report:$('Read observed snow').first().json.report,warnings:$('Read observed snow').first().json.warnings} : {state:'unavailable'}) }}"
+            },
+            {
+              "id": "92ff63f9-fe9e-58a4-9eb8-69a369c78516",
+              "name": "mobile",
+              "type": "object",
+              "value": "={{ !$('Plan hike').first().json.mobile ? {state:'skipped'} : ($('Check nearby tests').first().json.report ? {state:'received',report:$('Check nearby tests').first().json.report,warnings:$('Check nearby tests').first().json.warnings} : {state:'unavailable'}) }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6d213f4e-12e8-5978-9dcf-239577792d0d",
+      "name": "Match nine arrivals",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2540,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0835a87-3b65-5461-9b52-4b24ba5cfab1",
+              "name": "timeline",
+              "type": "array",
+              "value": "={{ $json.daylight.checkpoints.map((c,i) => ({\n        km:(c.distance_m/1000).toFixed(2), arrival:c.arrival, light:c.daylight ? 'daylight' : 'dark',\n        departure_clock:$json.departure\n            ? DateTime.fromISO(c.arrival).setZone(DateTime.fromISO($json.departure, {setZone:true}).zoneName).toFormat('yyyy-MM-dd HH:mm ZZ') : null,\n        sun:c.polar ? 'polar ' + c.polar : 'sunrise ' + (c.sunrise ?? 'unknown') + '  ·  sunset ' + (c.sunset ?? 'unknown'),\n        weather:$json.weather.report?.departures?.[0]?.checkpoints?.[i] ?? null,\n        snow:$json.snow.report?.checkpoints?.[i] ?? null\n    })) }}"
+            },
+            {
+              "id": "73211ead-72da-5773-b8b9-b5067cc3a220",
+              "name": "phone",
+              "type": "object",
+              "value": "={{ $json.mobile }}"
+            },
+            {
+              "id": "231d61d6-6092-5a0a-b34a-3d91d24f8304",
+              "name": "forecast",
+              "type": "string",
+              "value": "={{ $json.weather.state }}"
+            },
+            {
+              "id": "41ae42cf-d832-507c-ba4d-1275a59938de",
+              "name": "observed_snow",
+              "type": "string",
+              "value": "={{ $json.snow.state }}"
+            },
+            {
+              "id": "46d3f271-afec-571a-b646-7dab4bdf92f2",
+              "name": "dark",
+              "type": "number",
+              "value": "={{ $json.daylight.dark_checkpoints }}"
+            },
+            {
+              "id": "fcd7f548-4bee-5ff1-9ec2-ef567c543a42",
+              "name": "warnings",
+              "type": "array",
+              "value": "={{ [...($json.weather.warnings || []),...($json.snow.warnings || []),...($json.mobile.warnings || [])] }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "227218ff-fcdc-5f7d-969c-0685f5d92d5f",
+      "name": "Write hike briefing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2760,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97d7b4a9-c7fd-5e80-8948-9417186b2000",
+              "name": "briefing",
+              "type": "string",
+              "value": "={{ [\n    $('Plan hike').first().json.title + '  ·  Hike briefing',\n    'Even pace. ' + $json.dark + ' of 9 arrivals after dark or before sunrise.',\n    $json.timeline[0].departure_clock ? 'UTC times. Arrivals also shown at the fixed departure offset, without clock changes.' : 'All times UTC.',\n    'MET Norway arrival forecast  ' + $json.forecast,\n    'NASA GIBS · VIIRS NOAA-20 observed snow  ' + $json.observed_snow,\n    $json.observed_snow === 'received' ? 'Snow observations cover the past five UTC days. Cloud and unknown are inconclusive.' : '',\n    ...$json.timeline.map(c => [\n        '',\n        c.km + ' km  ·  ' + c.arrival + (c.departure_clock ? '  (' + c.departure_clock + ')' : '') + '  ·  ' + c.light,\n        c.sun,\n        c.weather ? 'Forecast ' + (c.weather.forecast_time ?? 'step unknown') +\n            '  ·  ' + (c.weather.temperature_c ?? '?') + ' °C  ·  wind ' + (c.weather.wind_kmh ?? '?') +\n            ' km/h from ' + (c.weather.wind_from_deg ?? '?') + '°  ·  humidity ' + (c.weather.humidity_pct ?? '?') +\n            '%  ·  precipitation ' + (c.weather.precipitation_mm ?? '?') + ' mm over ' +\n            (c.weather.window_hours ?? '?') + ' h' : ($json.forecast === 'received' ? 'Forecast unavailable' : null),\n        c.snow ? 'Observed  ' + (c.snow.status === 'no_snow' ? 'no snow detected' : (c.snow.status ?? 'unknown')) +\n            '  ' + (c.snow.date ?? c.snow.cloud_date ?? 'undated') :\n            ($json.observed_snow === 'received' ? 'Observation unavailable' : null)\n    ].filter(line=>line!==null).join('\\n')),\n    '',\n    'Mobile coverage  ·  ' + ($json.phone.report?.evidence ?? $json.phone.state).replace(/_/g,' '),\n    $json.phone.report ? 'RTR-NetTest  ·  ' + $json.phone.report.tests +\n        ' tests within 1 km since ' + $json.phone.report.since +\n        '  ·  ' + Object.entries($json.phone.report.by_network).map(pair=>pair.join(' × ')).join(', ') : '',\n    ...($json.phone.report?.observations || []).slice(0,20).map(p =>\n        (p.distance_m/1000).toFixed(2) + ' km  ·  ' + p.tech + '  ·  ' + p.rating + '  ·  ' + p.offset_m + ' m from route'),\n    ($json.phone.report?.tests ?? 0) > 20 ? 'First 20 shown. See Trip evidence for all tests.' : '',\n    ...($json.phone.report?.predictions_4g || []).map(p =>\n        p.country + '  ·  4G prediction  ' + (p.status==='predicted_4g' ? 'outdoor signal modeled at ' +\n            p.checkpoints.filter(point=>point.predicted_networks!=='unknown').length + ' of ' +\n            p.checkpoints.length + ' map samples. Other samples are unknown.' : p.status) +\n            '  ·  ' + p.credit + '  ' + p.source),\n    $json.phone.report ? 'See Trip evidence for individual readings. A prediction cannot guarantee a call.' : '',\n    '',\n    'Daylight omits terrain shadows. Check current local conditions and carry a separate navigation plan.',\n    ...$json.warnings,\n    $json.forecast === 'received' ? 'Forecast · MET Norway · https://api.met.no/ · CC BY 4.0' : '',\n    $json.phone.report ? 'Phone data · RTR-NetTest Open Data · https://www.netztest.at/en/interface · CC BY 4.0' : '',\n    ($json.forecast === 'received' || $json.phone.report) ? 'Processed by GPX Toys · https://creativecommons.org/licenses/by/4.0/' : ''\n    ].join('\\n') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1038b857-ef11-5ff7-adc6-32b0b86a1891",
+      "name": "Download briefing",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        2980,
+        100
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "briefing",
+        "binaryPropertyName": "hike",
+        "options": {
+          "fileName": "hike.txt"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Plan hike",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan hike": {
+      "main": [
+        [
+          {
+            "node": "Estimate daylight",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estimate daylight": {
+      "main": [
+        [
+          {
+            "node": "Weather allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather allowed": {
+      "main": [
+        [
+          {
+            "node": "Check arrival weather",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Snow allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check arrival weather": {
+      "main": [
+        [
+          {
+            "node": "Snow allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Snow allowed": {
+      "main": [
+        [
+          {
+            "node": "Read observed snow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phone tests allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read observed snow": {
+      "main": [
+        [
+          {
+            "node": "Phone tests allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phone tests allowed": {
+      "main": [
+        [
+          {
+            "node": "Check nearby tests",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Trip evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check nearby tests": {
+      "main": [
+        [
+          {
+            "node": "Trip evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trip evidence": {
+      "main": [
+        [
+          {
+            "node": "Match nine arrivals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match nine arrivals": {
+      "main": [
+        [
+          {
+            "node": "Write hike briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write hike briefing": {
+      "main": [
+        [
+          {
+            "node": "Download briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  }
+}

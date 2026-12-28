@@ -1,0 +1,14 @@
+$kind: mcp-request
+id: 5103d627333203f1768adc0f
+transport: sse
+settings:
+  version: legacy
+url: https://gpx.toys/mcp
+description: |-
+  Leave **Settings → MCP protocol version** on **Legacy**. Choose **Load capabilities**, open **Tools** and select **gpx_analyze**. Paste these arguments and run the tool manually.
+
+      {"gpx":"<gpx version=\"1.1\" creator=\"Demo\"><trk><trkseg><trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt><trkpt lat=\"0.100\" lon=\"-30.090\"><ele>145</ele></trkpt></trkseg></trk></gpx>"}
+
+  The fictional course has two points, spans about 1.11 km and climbs 25 m. It has no recorded duration. Do not navigate this route.
+
+  No account or API key is required. After reviewing permissions you can explore course comparisons, daylight estimates and artwork exports. Only use data you are permitted to share with GPX Toys. Review [privacy](https://gpx.toys/privacy) first.

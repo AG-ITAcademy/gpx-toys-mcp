@@ -1,5 +1,10 @@
 # Changelog
 
+## Integration examples
+
+- Added the [Google Antigravity plugin](antigravity/), [Postman collections](workflows/postman/), [n8n templates](workflows/n8n/) and [terminal runner](workflows/README.md#run-from-a-terminal).
+- Included two fictional versions of Juniper Loop for testing course changes, hiking plans and activity exports.
+
 ## 1.2.0
 
 - Added human-readable names for all 59 MCP operations.

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "gpx-toys",
+  "displayName": "GPX Toys",
+  "description": "Compare race courses and aid stations, plan a hike around arrival times and observed snow, and turn a GPX track into a poster and two short videos.",
+  "version": "1.0.0",
+  "logo": "assets/gpx-toys.png",
+  "suggestedPrompts": [
+    "Send both fictional Juniper Loop files to GPX Toys. What changed for runners, and do the aid stations survive FIT export?",
+    "Use the fictional Juniper Loop with GPX Toys. Compare morning and evening daylight without contacting outside providers.",
+    "Send the fictional Juniper Loop to GPX Toys for a dark poster, animated profile and portrait flyover. Keep the results private."
+  ],
+  "author": {
+    "name": "GLOBAL PERSPECTIVE SRL",
+    "url": "https://gpx.toys/company"
+  },
+  "homepage": "https://gpx.toys/gpx-mcp-server",
+  "repository": "https://github.com/AG-ITAcademy/gpx-toys-mcp",
+  "license": "Proprietary",
+  "keywords": [
+    "gpx",
+    "fit",
+    "hiking",
+    "running",
+    "cycling",
+    "weather",
+    "snow",
+    "elevation",
+    "route",
+    "poster"
+  ]
+}

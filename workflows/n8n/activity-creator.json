@@ -1,0 +1,576 @@
+{
+  "name": "Turn a GPX track into a poster and two vertical videos",
+  "description": "Create a portrait PNG, a silent elevation animation, a silent map video and an editable caption. Hold tracks without usable elevation for review.",
+  "nodes": [
+    {
+      "id": "26d155e2-0504-5400-af55-f5fa81e59426",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -150
+      ],
+      "parameters": {
+        "content": "## Turn a GPX track into a poster and two vertical videos\n\nTry **Execute workflow** with the fictional Juniper Loop. Never navigate this example.\n\n### Use your own track\nIn a private copy, edit **Choose activity**. Paste GPX text with a continuous elevation profile, enter a title, choose minimal, dark or vintage, and set a clip length from 2 to 6 seconds.\n\n### Download the set\nOpen each **Download** node, then **Binary**. Both videos are silent MP4s. The map shows an outline without map tiles. Review sensitive locations and remove private sections before using this workflow. No API key needed.\n\nUse only a route you have permission to share. Your n8n workspace and GPX Toys receive the GPX text. This workflow never publishes or emails files.",
+        "color": 1,
+        "width": 500,
+        "height": 710
+      }
+    },
+    {
+      "id": "3aedb355-3c94-526d-8556-d2ade905217a",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "15fc40d6-02a0-5685-82e7-f608f3880a12",
+      "name": "Source check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -150
+      ],
+      "parameters": {
+        "content": "### 1 · Check for a usable profile\nThe sample has 14 track points, 7.05 km and 140 m of climbing. Missing elevations or a zero-length track stop the workflow before rendering.",
+        "color": 7,
+        "width": 890,
+        "height": 725
+      }
+    },
+    {
+      "id": "25b57745-18cb-568c-9d62-c11670e49a84",
+      "name": "Compose assets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        930,
+        -150
+      ],
+      "parameters": {
+        "content": "### 2 · Render each format\nGenerate a 1200 × 1500 poster, a portrait height animation and an overhead route clip. Check the draft caption against the GPX totals.",
+        "color": 7,
+        "width": 555,
+        "height": 1050
+      }
+    },
+    {
+      "id": "3fd28351-ee3a-5564-8926-909b09e51185",
+      "name": "Save outputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -150
+      ],
+      "parameters": {
+        "content": "### 3 · Download locally\nOpen each file in Binary. Nothing is posted automatically. Check the outline, caption and title for identifying details before sharing.",
+        "color": 7,
+        "width": 415,
+        "height": 1050
+      }
+    },
+    {
+      "id": "4563af44-7e2d-59b2-bb7a-7ad383bce256",
+      "name": "Choose activity",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        265,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2e400d6-cfeb-51a7-8592-0d5fcdb16098",
+              "name": "gpx",
+              "type": "string",
+              "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.109\" lon=\"-30.091\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.118\" lon=\"-30.096\"><ele>245</ele></trkpt>\n    <trkpt lat=\"0.117\" lon=\"-30.090\"><ele>260</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+            },
+            {
+              "id": "c6946586-29d8-559c-a214-acd44823b274",
+              "name": "title",
+              "type": "string",
+              "value": "Juniper Loop"
+            },
+            {
+              "id": "f2260ae4-249e-518d-b32c-585275217c76",
+              "name": "theme",
+              "type": "string",
+              "value": "vintage"
+            },
+            {
+              "id": "a15979e0-65a3-548d-a78c-e6cb90c23c80",
+              "name": "seconds",
+              "type": "number",
+              "value": 4
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1e380aa-6f50-5450-a342-ec86a41b07fe",
+      "name": "Measure activity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/analyze",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$json.gpx}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "d0b22597-b0dc-532e-83ca-e033f0e122fd",
+      "name": "Profile ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        690,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ce858721-fff9-5f18-858f-5af44966151b",
+              "leftValue": "={{ $json.summary.distance_m>0 && $json.summary.height_pairs>0 && $json.summary.height_pairs===$json.summary.points-$json.summary.segments }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1ea5a797-a9d5-5a5b-bb65-d2d8ede97555",
+      "name": "Hold for heights",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        690,
+        360
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "930a7e04-d380-5e87-9a68-5f73df3edbc9",
+              "name": "status",
+              "type": "string",
+              "value": "Choose a nonzero track with heights for every connected pair. Review and correct missing elevations before trying again."
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b51663d4-a8a5-51fc-a1c0-2e20ad6d0e43",
+      "name": "Render poster",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1140,
+        20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/poster",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Choose activity').first().json.gpx,title:$('Choose activity').first().json.title, theme:$('Choose activity').first().json.theme}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ae3cb3aa-dea3-592a-aa10-b618dab7ec44",
+      "name": "Download poster",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1650,
+        20
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "file.base64",
+        "binaryPropertyName": "poster",
+        "options": {
+          "fileName": "poster.png",
+          "mimeType": "image/png"
+        }
+      }
+    },
+    {
+      "id": "edcfc9ab-1946-5c75-96ca-ed2bfce018d4",
+      "name": "Animate elevation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1140,
+        235
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/animation",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Choose activity').first().json.gpx,orientation:'portrait',seconds:$('Choose activity').first().json.seconds}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "2ce296e4-d2a2-5639-a353-56f1eb671d35",
+      "name": "Download profile",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1650,
+        235
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "file.base64",
+        "binaryPropertyName": "profile",
+        "options": {
+          "fileName": "profile.mp4",
+          "mimeType": "video/mp4"
+        }
+      }
+    },
+    {
+      "id": "a4500163-3279-53f3-8896-4d5591c2c1be",
+      "name": "Animate route",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1140,
+        450
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/video",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({gpx:$('Choose activity').first().json.gpx,camera:'overview',orientation:'portrait',seconds:$('Choose activity').first().json.seconds}) }}",
+        "options": {
+          "timeout": 55000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e9881af0-84bb-59de-8bb5-57057112fc8a",
+      "name": "Download map video",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1650,
+        450
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "file.base64",
+        "binaryPropertyName": "route",
+        "options": {
+          "fileName": "route.mp4",
+          "mimeType": "video/mp4"
+        }
+      }
+    },
+    {
+      "id": "60c385b3-613b-588d-92f3-57903a9ad5c2",
+      "name": "Draft caption",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1140,
+        665
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65eb1afa-6a33-5aae-bab0-93e7ad6f9709",
+              "name": "caption",
+              "type": "string",
+              "value": "={{ $('Choose activity').first().json.title + '\\n' + ($json.summary.distance_m/1000).toFixed(2) + ' km  ·  +' + Math.round($json.summary.ascent_m) + ' m  ·  −' + Math.round($json.summary.descent_m) + ' m' }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1a83648d-ecf6-5193-995d-9efc1b3ff63e",
+      "name": "Download caption",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1650,
+        665
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "caption",
+        "binaryPropertyName": "caption",
+        "options": {
+          "fileName": "caption.txt"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Choose activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose activity": {
+      "main": [
+        [
+          {
+            "node": "Measure activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Measure activity": {
+      "main": [
+        [
+          {
+            "node": "Profile ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile ready": {
+      "main": [
+        [
+          {
+            "node": "Render poster",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Animate elevation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Animate route",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Draft caption",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for heights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render poster": {
+      "main": [
+        [
+          {
+            "node": "Download poster",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Animate elevation": {
+      "main": [
+        [
+          {
+            "node": "Download profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Animate route": {
+      "main": [
+        [
+          {
+            "node": "Download map video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft caption": {
+      "main": [
+        [
+          {
+            "node": "Download caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  }
+}

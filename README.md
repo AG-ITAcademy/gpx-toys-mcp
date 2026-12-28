@@ -25,6 +25,16 @@ Try this first, without a personal route.
 
 Look for a call to `gpx_guide` with `{"language":"en","topic":"reduce"}`. The catalog and guides are available in English, German, French, Spanish, Italian and Romanian. Use `gpx_catalog` to find the corresponding web tools.
 
+## Run a complete workflow
+
+| Start with | What you get |
+|---|---|
+| Two race course revisions | A change summary, a FIT course with checked aid stations and a printable PDF |
+| A hike and a departure time | Daylight along the route, plus optional arrival weather, observed ground snow and mobile measurements |
+| A recorded activity with elevation | A poster, two short portrait MP4s and a caption |
+
+Try the fictional Juniper Loop with [Google Antigravity](antigravity/), [Postman](workflows/postman/), [n8n](workflows/n8n/) or [Python](workflows/README.md#run-from-a-terminal). The samples need no personal tracks. Review all outputs before sharing.
+
 ## Three useful workflows
 
 [Try two fictional GPX files](examples/demos/README.md) with prompts in six languages. Compare start times, investigate a marathon recording or download a sample flyover and race poster.
