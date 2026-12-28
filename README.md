@@ -35,6 +35,8 @@ Look for a call to `gpx_guide` with `{"language":"en","topic":"reduce"}`. The ca
 
 The [complete catalog](https://gpx.toys/api/v1/tools) includes track editing, privacy zones, timestamp correction, repair, route comparison, sensor summaries and file conversion. For HTTP integrations see [OpenAPI](https://gpx.toys/gpx-openapi.json).
 
+The [REST API](https://gpx.toys/gpx-api) requires no API key. Cross-origin browser requests are unsupported (CORS is disabled). Use an HTTP client or a server-side integration.
+
 ## Privacy and limits
 
 - Get permission before sending any route or sensor data, even to remove sensitive points. The service processes submitted files in memory. Clients and intermediaries may retain their own histories. Use the [browser tools](https://gpx.toys/) for local editing when the original must stay on the device.
