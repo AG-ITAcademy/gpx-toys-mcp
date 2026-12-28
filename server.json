@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "toys.gpx/gpx-toys",
+  "title": "GPX Toys",
+  "description": "Check observed snow, weather and cell signal along GPX routes. Export FIT courses and MP4 flyovers.",
+  "version": "1.2.0",
+  "websiteUrl": "https://gpx.toys/gpx-mcp-server",
+  "icons": [
+    {
+      "src": "https://gpx.toys/static/assets/pwa-icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gpx.toys/mcp"
+    }
+  ]
+}

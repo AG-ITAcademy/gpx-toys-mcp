@@ -1,0 +1,46 @@
+# GPX Toys MCP
+
+**What will the route be like when I get there?** Give an AI assistant a course and a departure time. Compare the weather as you reach different sections, look for snow in satellite observations, and see where a phone signal has actually been measured.
+
+GPX Toys is a hosted [Model Context Protocol](https://modelcontextprotocol.io/) server for hiking, running, cycling and event planning. It also turns tracks into FIT courses with named stops, shareable maps, posters and short silent MP4 flyovers.
+
+[Connect an assistant](https://gpx.toys/gpx-mcp-server) · [Client setup](clients/README.md) · [Run the FIT example](examples/README.md) · [Try the web tools](https://gpx.toys/)
+
+## Connect
+
+| Setting | Value |
+|---|---|
+| Server URL | `https://gpx.toys/mcp` |
+| Transport | Streamable HTTP |
+| Authentication | None |
+| Registry name | `toys.gpx/gpx-toys` |
+
+Add the URL to a client that supports remote MCP. No installation on your machine, API key or GPX Toys account is required. The endpoint accepts MCP POST requests. To browse the commands in a web browser, open the [reference](https://gpx.toys/gpx-mcp-server).
+
+Try this first, without a personal route.
+
+> Use GPX Toys to get the guide to reducing a GPX file below a device limit. Show me the sample file and the steps.
+
+Look for a call to `gpx_guide` with `{"language":"en","topic":"reduce"}`. The catalog and guides are available in English, German, French, Spanish, Italian and Romanian. Use `gpx_catalog` to find the corresponding web tools.
+
+## Three useful workflows
+
+| Goal | Tools to try | What to check |
+|---|---|---|
+| Pick a departure time | `gpx_compare_departures`, `gpx_route_conditions`, `gpx_daylight` | Compare estimated arrival times and weather along the route. An early start can mean very different conditions at the summit. |
+| Check a section before a hike | `gpx_snow_cover`, `gpx_snow_history`, `gpx_mobile_coverage` | Keep satellite observations separate from forecasts. Clouds can hide the surface. Missing phone tests mean unknown coverage. Predictions in supported regions are labeled separately. |
+| Prepare a course for race day | `gpx_waypoints`, `gpx_to_fit`, `gpx_fit_to_gpx`, `gpx_poster` | Check the water stops survived the export, then create a poster from the course. |
+
+**Try the course workflow with no personal data.** From this repository, run `python examples/roundtrip.py` with Python 3.10 or later. It sends a fictional route, verifies that both stops survived FIT conversion, and saves the file. The [example walkthrough](examples/README.md) explains how to check the result.
+
+The [complete catalog](https://gpx.toys/api/v1/tools) includes track editing, privacy zones, timestamp correction, repair, route comparison, sensor summaries and file conversion. For HTTP integrations see [OpenAPI](https://gpx.toys/gpx-openapi.json).
+
+## Privacy and limits
+
+- Get permission before sending any route or sensor data, even to remove sensitive points. The service processes submitted files in memory. Clients and intermediaries may retain their own histories. Use the [browser tools](https://gpx.toys/) for local editing when the original must stay on the device.
+- Provider lookups need `allow_external` after approval. Review the provider and data sent first. The regional 4G fallback additionally needs `include_predictions`. Check local conditions independently. Satellite observations and phone tests cannot guarantee safety or emergency communication.
+- Only use `allow_share` after reviewing the route with its owner. Anyone with a generated viewer link or embed can recover the location data.
+- Pass files inline. Never submit web addresses, credentials or local file paths. File results use `file.base64`. Some chat clients cannot handle large files or save binary results. Use the web equivalent if needed.
+- Allow up to 1 MiB per JSON request, 10,000 points across inputs, 4 MiB per response and 30 POSTs per minute per IP. For rate limits, wait as instructed by the server.
+
+This repository contains connection files and examples for the hosted service. [Privacy](https://gpx.toys/privacy) · [Terms](https://gpx.toys/terms) · [Publisher](https://gpx.toys/company) · [Report a problem](SECURITY.md)
