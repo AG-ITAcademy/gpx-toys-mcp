@@ -27,6 +27,8 @@ Look for a call to `gpx_guide` with `{"language":"en","topic":"reduce"}`. The ca
 
 ## Three useful workflows
 
+[Try two fictional GPX files](examples/demos/README.md) with prompts in six languages. Compare start times, investigate a marathon recording or download a sample flyover and race poster.
+
 | Goal | Tools to try | What to check |
 |---|---|---|
 | Pick a departure time | `gpx_compare_departures`, `gpx_route_conditions`, `gpx_daylight` | Compare estimated arrival times and weather along the route. An early start can mean very different conditions at the summit. |
