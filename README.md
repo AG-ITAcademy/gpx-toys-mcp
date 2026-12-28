@@ -29,6 +29,18 @@ Try this first, without a personal route.
 
 Look for a call to `gpx_guide` with `{"language":"en","topic":"reduce"}`. The catalog and guides are available in English, German, French, Spanish, Italian and Romanian. Use `gpx_catalog` to find the corresponding web tools.
 
+## Install a GPX skill
+
+Connect the MCP server first. Review the instructions and choose one command in a terminal with Node.js. Select your assistant and installation scope when prompted. Keep tool approvals on.
+
+| Skill and examples in six languages | Install |
+|---|---|
+| [Compare race revisions and check FIT stops](skills/gpx-race-organizer/examples.md) | `npx skills add AG-ITAcademy/gpx-toys-mcp --skill gpx-race-organizer` |
+| [Compare hiking departures and daylight](skills/gpx-hiking-planner/examples.md) | `npx skills add AG-ITAcademy/gpx-toys-mcp --skill gpx-hiking-planner` |
+| [Create a poster and two vertical clips](skills/gpx-activity-creator/examples.md) | `npx skills add AG-ITAcademy/gpx-toys-mcp --skill gpx-activity-creator` |
+
+Each folder includes its own fictional Juniper Loop data and MIT-0 license. These instructions need a connected MCP client. They contain no scripts, service credentials or server implementation. If the Cursor plugin already provides these skills, skip the separate install.
+
 ## Run a complete workflow
 
 | Start with | What you get |
