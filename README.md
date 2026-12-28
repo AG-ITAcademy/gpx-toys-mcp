@@ -4,7 +4,7 @@
 
 GPX Toys is a hosted [Model Context Protocol](https://modelcontextprotocol.io/) server for hiking, running, cycling and event planning. It also turns tracks into FIT courses with named stops, shareable maps, posters and short silent MP4 flyovers.
 
-[Connect an assistant](https://gpx.toys/gpx-mcp-server) · [Client setup](clients/README.md) · [Run the FIT example](examples/README.md) · [Try the web tools](https://gpx.toys/)
+[Connect an assistant](https://gpx.toys/gpx-mcp-server) · [Client setup](clients/README.md) · [Run the FIT example](examples/README.md) · [Automation examples](workflows/README.md) · [Try the web tools](https://gpx.toys/)
 
 ## Connect
 
@@ -16,6 +16,8 @@ GPX Toys is a hosted [Model Context Protocol](https://modelcontextprotocol.io/) 
 | Registry name | `toys.gpx/gpx-toys` |
 
 Add the URL to a client that supports remote MCP. No installation on your machine, API key or GPX Toys account is required. The endpoint accepts MCP POST requests. To browse the commands in a web browser, open the [reference](https://gpx.toys/gpx-mcp-server).
+
+[Review in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522gpx-toys%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgpx.toys%252Fmcp%2522%257D) · [Codex](clients/README.md#codex) · [Claude Code](clients/README.md#claude-code) · [Cursor](clients/README.md#cursor)
 
 Try this first, without a personal route.
 
@@ -32,6 +34,8 @@ Look for a call to `gpx_guide` with `{"language":"en","topic":"reduce"}`. The ca
 | Prepare a course for race day | `gpx_waypoints`, `gpx_to_fit`, `gpx_fit_to_gpx`, `gpx_poster` | Check the water stops survived the export, then create a poster from the course. |
 
 **Try the course workflow with no personal data.** From this repository, run `python examples/roundtrip.py` with Python 3.10 or later. It sends a fictional route, verifies that both stops survived FIT conversion, and saves the file. The [example walkthrough](examples/README.md) explains how to check the result.
+
+**Cursor plugin.** The [manifest](.cursor-plugin/plugin.json) connects the full hosted server and bundles the [course check skill](skills/gpx-course-check/SKILL.md). No credentials or hooks are needed. Follow the [local setup](clients/README.md#cursor), then ask “Send the fictional Lantern Ridge sample to GPX Toys and check which stops survived the FIT export.” Expect five track points and Blue Well followed by Kite Hill. Review both tool calls. The sample exercise uses only its bundled data.
 
 The [complete catalog](https://gpx.toys/api/v1/tools) includes track editing, privacy zones, timestamp correction, repair, route comparison, sensor summaries and file conversion. For HTTP integrations see [OpenAPI](https://gpx.toys/gpx-openapi.json).
 

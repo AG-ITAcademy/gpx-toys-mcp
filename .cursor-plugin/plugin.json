@@ -1,0 +1,17 @@
+{
+  "name": "gpx-toys",
+  "displayName": "GPX Toys",
+  "version": "1.0.0",
+  "description": "Check a course, export it as FIT and verify that the water stop and summit survive conversion. Includes a fictional five-point course and the hosted GPX Toys tools.",
+  "author": {
+    "name": "GLOBAL PERSPECTIVE SRL",
+    "email": "support@gpx.toys"
+  },
+  "homepage": "https://gpx.toys/gpx-mcp-server",
+  "repository": "https://github.com/AG-ITAcademy/gpx-toys-mcp",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "keywords": ["gpx", "fit", "tcx", "hiking", "cycling", "routes"],
+  "logo": "assets/gpx-toys.png",
+  "skills": "./skills/",
+  "mcpServers": "./clients/cursor.json"
+}

@@ -1,8 +1,8 @@
 # Connect GPX Toys
 
-Choose one client and [try the three-point test](#check-the-connection). The public endpoint uses Streamable HTTP at `https://gpx.toys/mcp`. You can connect without an API key or a local server.
+Choose one client and [check the connection](#check-the-connection). The public endpoint uses Streamable HTTP at `https://gpx.toys/mcp`. You can connect without an API key or a local server.
 
-If you already have a configuration file, merge the `gpx-toys` entry and keep your other servers. Review tool requests before approving them. When a tool receives a track, the client sends the supplied data to GPX Toys.
+If you already have a configuration file, merge the `gpx-toys` entry and keep your other servers. These connections expose the full hosted catalog. Review the selected tools, their inputs and your client's automatic approval settings before you use them. When a tool receives a track, the client sends the supplied data to GPX Toys. Keep personal files out of installation tests.
 
 ## Claude Code
 
@@ -10,9 +10,10 @@ Run this in your project directory. By default, the connection is private to you
 
 ```sh
 claude mcp add --transport http gpx-toys https://gpx.toys/mcp
+claude mcp get gpx-toys
 ```
 
-In Claude Code, run `/mcp` to check the connection. [Claude Code setup and scope](https://code.claude.com/docs/en/mcp)
+Check the URL and connection status. In Claude Code, run `/mcp` and try the guide below. To remove the local entry, run `claude mcp remove gpx-toys --scope local` in the same project. [Claude Code setup and scope](https://code.claude.com/docs/en/mcp)
 
 ## Codex
 
@@ -28,11 +29,15 @@ For manual setup, add this [TOML snippet](codex.toml) to `~/.codex/config.toml` 
 url = "https://gpx.toys/mcp"
 ```
 
-The IDE extension also accepts the URL under **MCP servers → Add server → Streamable HTTP**. [Codex MCP settings](https://developers.openai.com/codex/mcp/)
+The IDE extension also accepts the URL under **MCP servers → Add server → Streamable HTTP**. To disconnect the CLI entry, run `codex mcp remove gpx-toys`. For a manual setup, remove only that TOML section and restart. [Codex MCP settings](https://developers.openai.com/codex/mcp/)
 
 ## VS Code with GitHub Copilot
 
-In the Command Palette, run **MCP: Add Server**, select **HTTP**, paste `https://gpx.toys/mcp` and name the server `gpx-toys`. Choose **Global → Copilot Global** for personal use.
+[Review in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522gpx-toys%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgpx.toys%252Fmcp%2522%257D) · [Review in VS Code Insiders](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522gpx-toys%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgpx.toys%252Fmcp%2522%257D)
+
+These Microsoft redirect links request the desktop editor's [installation preview](https://code.visualstudio.com/api/extension-guides/ai/mcp#install-an-mcp-server-from-configuration). Confirm the name `gpx-toys`, transport `http` and URL `https://gpx.toys/mcp` before installing. Cancel if the address differs. If the link is blocked or your version uses the native Copilot configuration, use the following steps.
+
+Open **Chat: Open Customizations → MCP Servers → Add Server**, select **HTTP**, paste `https://gpx.toys/mcp` and name the server `gpx-toys`. Choose **Global → Copilot Global** for personal use.
 
 For a shared workspace using Copilot, the equivalent [JSON snippet](copilot.json) goes in the project's root `.mcp.json`. The wildcard makes all tools available. Approvals still apply.
 
@@ -48,9 +53,21 @@ For a shared workspace using Copilot, the equivalent [JSON snippet](copilot.json
 }
 ```
 
-If your file starts with `servers`, check which format your installation uses before editing it. [VS Code setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers) and [configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+To disconnect, remove the server from the same configuration where you installed it. If your file starts with `servers`, check which format your installation uses before editing it. [VS Code setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers) and [configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 
 ## Cursor
+
+Choose **one** of these local options to avoid duplicate connections.
+
+### Plugin with the course check
+
+Copy this repository's contents, including the hidden `.cursor-plugin` directory, into a new `~/.cursor/plugins/local/gpx-toys/` directory. The manifest should be at `~/.cursor/plugins/local/gpx-toys/.cursor-plugin/plugin.json`. Reload the editor and look under **Customize** for the GPX Toys server and `gpx-course-check` skill. Managed installations can restrict local plugins.
+
+> Run the GPX Toys course check. Send only the fictional Lantern Ridge sample to GPX Toys. Report the track point count and stop names after FIT conversion.
+
+Look for `gpx_to_fit` followed by `gpx_fit_to_gpx`, then five track points and **Blue Well → Kite Hill**. A shortened binary result cannot establish a successful conversion. For a local file, use the [Python walkthrough](../examples/README.md). To uninstall this local copy, move the `gpx-toys` plugin folder out of `~/.cursor/plugins/local/` and reload. [Local plugin testing](https://cursor.com/docs/plugins#test-plugins-locally)
+
+### Server only
 
 Add this [JSON snippet](cursor.json) to `.cursor/mcp.json` in your project. For all local projects, use `~/.cursor/mcp.json`.
 
@@ -64,9 +81,15 @@ Add this [JSON snippet](cursor.json) to `.cursor/mcp.json` in your project. For 
 }
 ```
 
-[Cursor MCP configuration](https://cursor.com/docs/context/mcp)
+Reload, inspect the server in **Customize**, and try the guide below. With the Cursor Agent CLI you can check `agent mcp list`, approve the reviewed entry with `agent mcp enable gpx-toys`, and run `agent mcp list-tools gpx-toys` to check for `gpx_guide` and `gpx_to_fit`. Use `agent mcp disable gpx-toys` to disable it. Remove just the `gpx-toys` entry from the same configuration file and reload to disconnect. [Cursor MCP configuration](https://cursor.com/docs/context/mcp)
 
 ## Check the connection
+
+Start with a guide that needs no location or route.
+
+> Call GPX Toys gpx_guide with topic reduce and language en. Show the steps and the sample link. Do not send a file.
+
+Expand the actual call. Expect a guide with steps and a sample URL. To check a track operation too, run the following separately.
 
 Paste this into your client. The three points are fictional.
 

@@ -1,0 +1,294 @@
+{
+  "name": "GPX Toys | Make a FIT course and a route poster",
+  "nodes": [
+    {
+      "id": "95c5e21c-fc58-51dd-ad85-b6aa55d6d2a7",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {},
+      "notes": "This is a fictional course. Do not navigate it. Run manually. Get permission before submitting any real file to this workspace and GPX Toys."
+    },
+    {
+      "id": "6570d680-565a-5867-902e-5301d208e3e8",
+      "name": "Choose a course",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "603ea7c5-9997-5c01-b3e0-634658b081a2",
+              "name": "gpx",
+              "type": "string",
+              "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.109\" lon=\"-30.091\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.118\" lon=\"-30.096\"><ele>245</ele></trkpt>\n    <trkpt lat=\"0.117\" lon=\"-30.090\"><ele>260</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+            },
+            {
+              "id": "2df5afc8-5a88-53eb-a980-cfb246b5e73b",
+              "name": "title",
+              "type": "string",
+              "value": "Juniper Loop"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "This is a fictional course. Do not navigate it. Run manually. Get permission before submitting any real file to this workspace and GPX Toys. Replace gpx and title only in a private copy."
+    },
+    {
+      "id": "14ab3fef-b0b6-5928-b02c-1c4ce272e940",
+      "name": "Measure course",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/analyze",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({ gpx: $json.gpx }) }}",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Open summary to check the course length and ascent."
+    },
+    {
+      "id": "0f9c25a9-c5d8-538d-aa98-c2f909d0c692",
+      "name": "Export FIT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        720,
+        -40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/to_fit",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({ gpx: $('Choose a course').first().json.gpx, name: $('Choose a course').first().json.title, sport: 'running', speed_kmh: 9, course_points: [{ waypoint_index: 0, type: 'water' }, { waypoint_index: 1, type: 'aid_station' }] }) }}",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Select waypoint 0 as water and waypoint 1 as an aid station. Review warnings."
+    },
+    {
+      "id": "23233667-bb19-5734-a62c-5b5ba6b64c39",
+      "name": "Download FIT",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        -40
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "file.base64",
+        "binaryPropertyName": "course",
+        "options": {
+          "fileName": "course.fit",
+          "mimeType": "application/octet-stream"
+        }
+      },
+      "notes": "Open Binary in the output panel and download the file."
+    },
+    {
+      "id": "2642dd8d-45ad-5e24-bde3-a806601049d2",
+      "name": "Render poster",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        720,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gpx.toys/api/v1/poster",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "DNT",
+              "value": "1"
+            },
+            {
+              "name": "Sec-GPC",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ ({ gpx: $('Choose a course').first().json.gpx, title: $('Choose a course').first().json.title, theme: 'vintage' }) }}",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Use the same GPX as the FIT branch. No basemap queries."
+    },
+    {
+      "id": "824fa329-a7f0-5a55-972d-82df72ab70d4",
+      "name": "Download PNG",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        240
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "file.base64",
+        "binaryPropertyName": "poster",
+        "options": {
+          "fileName": "poster.png",
+          "mimeType": "image/png"
+        }
+      },
+      "notes": "Open Binary in the output panel and download the file."
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Choose a course",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose a course": {
+      "main": [
+        [
+          {
+            "node": "Measure course",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Measure course": {
+      "main": [
+        [
+          {
+            "node": "Export FIT",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Render poster",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export FIT": {
+      "main": [
+        [
+          {
+            "node": "Download FIT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render poster": {
+      "main": [
+        [
+          {
+            "node": "Download PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  }
+}

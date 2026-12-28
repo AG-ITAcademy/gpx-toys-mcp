@@ -1,0 +1,367 @@
+{
+  "info": {
+    "name": "GPX Toys | Check a race course and its aid stations",
+    "description": "Run all four requests once in order with no environment. Check the distance, export a FIT, read back its two named stops and render a poster. The FIT passes between requests in a local run variable. The tests use the Juniper Loop fixture. This is a fictional course. Do not navigate it. Run manually. Get permission before submitting any real file to this workspace and GPX Toys.\n\n[GPX Toys API](https://gpx.toys/gpx-api) · [OpenAPI](https://gpx.toys/gpx-openapi.json)",
+    "schema": "https://schema.postman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "courseXml",
+      "type": "string",
+      "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.109\" lon=\"-30.091\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.118\" lon=\"-30.096\"><ele>245</ele></trkpt>\n    <trkpt lat=\"0.117\" lon=\"-30.090\"><ele>260</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>",
+      "description": "Approved GPX 1.1 XML, including named waypoints. Use this fictional example first."
+    },
+    {
+      "key": "courseTitle",
+      "type": "string",
+      "value": "Juniper Loop",
+      "description": "Keep the course name within 31 UTF-8 bytes."
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Escape quotes and line breaks in the raw JSON bodies. Use only this collection's input.",
+          "const escapeText = key => JSON.stringify(pm.collectionVariables.get(key)).slice(1, -1);",
+          "pm.variables.set('gpxToysEscapedXml', escapeText('courseXml'));",
+          "pm.variables.set('gpxToysEscapedTitle', escapeText('courseTitle'));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Measure the loop",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GPX Toys returned JSON', () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.response.to.be.json;",
+              "    pm.expect(pm.response.json().source.service).to.equal('GPX Toys');",
+              "});",
+              "",
+              "const s = pm.response.json().summary;",
+              "pm.test('Juniper Loop has 14 track points in a single segment', () => {",
+              "    pm.expect(s.points).to.equal(14);",
+              "    pm.expect(s.segments).to.equal(1);",
+              "});",
+              "pm.test('7.05 km with 140 m of climbing and descent', () => {",
+              "    pm.expect(s.distance_m).to.be.closeTo(7052.67, 1);",
+              "    pm.expect(s.ascent_m).to.equal(140);",
+              "    pm.expect(s.descent_m).to.equal(140);",
+              "    pm.expect(s.duration_s).to.equal(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "description": "Check distance and elevation before export. The sample has no recorded clock.",
+        "url": {
+          "raw": "https://gpx.toys/api/v1/analyze",
+          "protocol": "https",
+          "host": [
+            "gpx",
+            "toys"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "analyze"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "DNT",
+            "value": "1"
+          },
+          {
+            "key": "Sec-GPC",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gpx\": \"{{gpxToysEscapedXml}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2. Export a FIT with water and aid stops",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('gpxToysFitForThisRun', '');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GPX Toys returned JSON', () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.response.to.be.json;",
+              "    pm.expect(pm.response.json().source.service).to.equal('GPX Toys');",
+              "});",
+              "",
+              "const f = pm.response.json().file;",
+              "pm.test('FIT signature and file length agree', () => {",
+              "    pm.expect(f.media_type).to.equal('application/octet-stream');",
+              "    const bytes = Buffer.from(f.base64, 'base64');",
+              "    pm.expect(bytes.toString('ascii', 8, 12)).to.equal('.FIT');",
+              "    pm.expect(bytes.length).to.equal(bytes[0] + bytes.readUInt32LE(4) + 2);",
+              "    pm.variables.set('gpxToysFitForThisRun', f.base64);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "description": "Select the first two GPX waypoints. The export uses 9 km/h if timestamps are missing. Review warnings and decode file.base64 to save the course.",
+        "url": {
+          "raw": "https://gpx.toys/api/v1/to_fit",
+          "protocol": "https",
+          "host": [
+            "gpx",
+            "toys"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "to_fit"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "DNT",
+            "value": "1"
+          },
+          {
+            "key": "Sec-GPC",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{gpxToysEscapedTitle}}\",\n  \"sport\": \"running\",\n  \"speed_kmh\": 9,\n  \"course_points\": [\n    {\n      \"waypoint_index\": 0,\n      \"type\": \"water\"\n    },\n    {\n      \"waypoint_index\": 1,\n      \"type\": \"aid_station\"\n    }\n  ],\n  \"gpx\": \"{{gpxToysEscapedXml}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Recover both stops from the FIT",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get('gpxToysFitForThisRun')) {",
+              "    throw new Error('Run requests 2 and 3 together in the Collection Runner.');",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GPX Toys returned JSON', () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.response.to.be.json;",
+              "    pm.expect(pm.response.json().source.service).to.equal('GPX Toys');",
+              "});",
+              "",
+              "const xml = pm.response.json().gpx;",
+              "pm.test('All 14 course records came back', () => {",
+              "    pm.expect((xml.match(/<trkpt\\b/g) || []).length).to.equal(14);",
+              "});",
+              "pm.test('Pine Spring and Fox Meadow survived in order', () => {",
+              "    const stops = xml.match(/<wpt\\b[\\s\\S]*?<\\/wpt>/g) || [];",
+              "    pm.expect(stops.length).to.equal(2);",
+              "    pm.expect(stops[0]).to.include('<name>Pine Spring</name>');",
+              "    pm.expect(stops[1]).to.include('<name>Fox Meadow</name>');",
+              "});",
+              "pm.variables.unset('gpxToysFitForThisRun');"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "description": "Run this with request 2 in the same collection run. The recovered GPX should show Pine Spring before Fox Meadow.",
+        "url": {
+          "raw": "https://gpx.toys/api/v1/fit_to_gpx",
+          "protocol": "https",
+          "host": [
+            "gpx",
+            "toys"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "fit_to_gpx"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "DNT",
+            "value": "1"
+          },
+          {
+            "key": "Sec-GPC",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"data_base64\": \"{{gpxToysFitForThisRun}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Preview the course poster",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GPX Toys returned JSON', () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.response.to.be.json;",
+              "    pm.expect(pm.response.json().source.service).to.equal('GPX Toys');",
+              "});",
+              "",
+              "const f = pm.response.json().file;",
+              "pm.test('PNG poster is 1200 by 1500 pixels', () => {",
+              "    pm.expect(f.media_type).to.equal('image/png');",
+              "    const bytes = Buffer.from(f.base64, 'base64');",
+              "    pm.expect(bytes.toString('hex', 0, 8)).to.equal('89504e470d0a1a0a');",
+              "    pm.expect(bytes.readUInt32BE(16)).to.equal(1200);",
+              "    pm.expect(bytes.readUInt32BE(20)).to.equal(1500);",
+              "    pm.visualizer.set('<img alt=\"Course poster\" style=\"max-width:100%\" src=\"data:image/png;base64,{{png}}\">', {png: f.base64});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "description": "The poster uses the source track. Send this request individually to open Visualize. The PNG is encoded in file.base64.",
+        "url": {
+          "raw": "https://gpx.toys/api/v1/poster",
+          "protocol": "https",
+          "host": [
+            "gpx",
+            "toys"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "poster"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "DNT",
+            "value": "1"
+          },
+          {
+            "key": "Sec-GPC",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{gpxToysEscapedTitle}}\",\n  \"theme\": \"vintage\",\n  \"gpx\": \"{{gpxToysEscapedXml}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

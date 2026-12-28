@@ -1,0 +1,245 @@
+{
+  "name": "GPX Toys | Prepare a race organizer's course pack",
+  "flow": [
+    {
+      "id": 1,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "gpx",
+            "value": "<gpx version=\"1.1\" creator=\"GPX Toys demo\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"0.112\" lon=\"-30.108\"><name>Pine Spring</name></wpt>\n  <wpt lat=\"0.109\" lon=\"-30.091\"><name>Fox Meadow</name></wpt>\n  <trk><name>Juniper Loop</name><trkseg>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n    <trkpt lat=\"0.104\" lon=\"-30.102\"><ele>140</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.107\"><ele>180</ele></trkpt>\n    <trkpt lat=\"0.112\" lon=\"-30.108\"><ele>200</ele></trkpt>\n    <trkpt lat=\"0.116\" lon=\"-30.105\"><ele>215</ele></trkpt>\n    <trkpt lat=\"0.115\" lon=\"-30.100\"><ele>230</ele></trkpt>\n    <trkpt lat=\"0.118\" lon=\"-30.096\"><ele>245</ele></trkpt>\n    <trkpt lat=\"0.117\" lon=\"-30.090\"><ele>260</ele></trkpt>\n    <trkpt lat=\"0.113\" lon=\"-30.087\"><ele>220</ele></trkpt>\n    <trkpt lat=\"0.109\" lon=\"-30.091\"><ele>190</ele></trkpt>\n    <trkpt lat=\"0.106\" lon=\"-30.090\"><ele>160</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.093\"><ele>150</ele></trkpt>\n    <trkpt lat=\"0.103\" lon=\"-30.097\"><ele>135</ele></trkpt>\n    <trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt>\n  </trkseg></trk>\n</gpx>"
+          },
+          {
+            "name": "title",
+            "value": "Juniper Loop"
+          }
+        ],
+        "scope": "roundtrip"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Choose a fictional course"
+        },
+        "interface": [
+          {
+            "name": "gpx",
+            "label": "gpx",
+            "type": "any"
+          },
+          {
+            "name": "title",
+            "label": "title",
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://gpx.toys/api/v1/analyze",
+        "method": "post",
+        "headers": [
+          {
+            "name": "DNT",
+            "value": "1"
+          },
+          {
+            "name": "Sec-GPC",
+            "value": "1"
+          }
+        ],
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\n  \"gpx\": \"{{escapeJSON(1.gpx)}}\"\n}",
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Measure the course"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://gpx.toys/api/v1/to_fit",
+        "method": "post",
+        "headers": [
+          {
+            "name": "DNT",
+            "value": "1"
+          },
+          {
+            "name": "Sec-GPC",
+            "value": "1"
+          }
+        ],
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\n  \"name\": \"{{escapeJSON(1.title)}}\",\n  \"sport\": \"running\",\n  \"speed_kmh\": 9,\n  \"course_points\": [\n    {\n      \"waypoint_index\": 0,\n      \"type\": \"water\"\n    },\n    {\n      \"waypoint_index\": 1,\n      \"type\": \"aid_station\"\n    }\n  ],\n  \"gpx\": \"{{escapeJSON(1.gpx)}}\"\n}",
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Add stops to FIT"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://gpx.toys/api/v1/poster",
+        "method": "post",
+        "headers": [
+          {
+            "name": "DNT",
+            "value": "1"
+          },
+          {
+            "name": "Sec-GPC",
+            "value": "1"
+          }
+        ],
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\n  \"title\": \"{{escapeJSON(1.title)}}\",\n  \"theme\": \"vintage\",\n  \"gpx\": \"{{escapeJSON(1.gpx)}}\"\n}",
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Draw the poster"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "distanceM",
+            "value": "{{2.data.summary.distance_m}}"
+          },
+          {
+            "name": "ascentM",
+            "value": "{{2.data.summary.ascent_m}}"
+          },
+          {
+            "name": "fitName",
+            "value": "{{3.data.file.name}}"
+          },
+          {
+            "name": "fitBytes",
+            "value": "{{toBinary(3.data.file.base64; \"base64\")}}"
+          },
+          {
+            "name": "posterName",
+            "value": "{{4.data.file.name}}"
+          },
+          {
+            "name": "posterBytes",
+            "value": "{{toBinary(4.data.file.base64; \"base64\")}}"
+          }
+        ],
+        "scope": "roundtrip"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Collect stats and files"
+        },
+        "interface": [
+          {
+            "name": "distanceM",
+            "label": "distanceM",
+            "type": "any"
+          },
+          {
+            "name": "ascentM",
+            "label": "ascentM",
+            "type": "any"
+          },
+          {
+            "name": "fitName",
+            "label": "fitName",
+            "type": "any"
+          },
+          {
+            "name": "fitBytes",
+            "label": "fitBytes",
+            "type": "any"
+          },
+          {
+            "name": "posterName",
+            "label": "posterName",
+            "type": "any"
+          },
+          {
+            "name": "posterBytes",
+            "label": "posterBytes",
+            "type": "any"
+          }
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    }
+  }
+}
