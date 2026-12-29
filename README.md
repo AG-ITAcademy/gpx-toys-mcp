@@ -8,7 +8,19 @@ GPX Toys is a hosted [Model Context Protocol](https://modelcontextprotocol.io/) 
 
 [<img src="https://run.pstmn.io/button.svg" alt="Run In Postman" style="width: 128px; height: 32px;">](https://god.gw.postman.com/run-collection/61098805-33a534b5-6fe8-45e9-8985-198308ff45ab?action=collection%2Ffork&source=rip_markdown&collection-url=entityId%3D61098805-33a534b5-6fe8-45e9-8985-198308ff45ab%26entityType%3Dcollection%26workspaceId%3Da8ab48f8-9c18-4e88-84e7-3e8f0add1682)
 
-Try a fictional race course in the REST collection or [browse all 59 tools in Postman](https://www.postman.com/gpxtoys-2882936/gpx-toys-api-and-mcp/collection/sgpmwsi/gpx-toys-mcp). For native MCP discovery, choose **Legacy** under **Settings → MCP protocol version**.
+Try a fictional race course in the REST collection or [browse all 59 tools in Postman](https://www.postman.com/gpxtoys-2882936/gpx-toys-api-and-mcp/collection/sgpmwsi/gpx-toys-mcp). For native MCP discovery, leave **Settings → MCP protocol version** on **Auto**. Legacy also works.
+
+## Explore a route in chat
+
+Clients with MCP Apps support can show a map and elevation profile inside the conversation. Compare two courses, inspect a point on the climb, or explore daylight, weather, satellite snow and nearby mobile measurements. Each external lookup needs permission. In other clients, use the structured results and files directly.
+
+![Juniper Loop course comparison with distance, climbing and profile](examples/demos/course-comparison.png)
+
+The fictional [revised course](skills/gpx-race-organizer/assets/juniper-loop.gpx) adds **326 m** and **30 m of ascent** over the [previous version](skills/gpx-race-organizer/assets/juniper-loop-previous.gpx). Ask for a comparison with `gpx_compare`, then use `gpx_waypoints` to check the new location of Fox Meadow. [Download the sample FIT course](examples/demos/juniper-loop.fit).
+
+![Silent Monte Luma flyover preview](examples/demos/flyover-preview.gif)
+
+[Download the silent MP4](examples/demos/flyover.mp4) · [See the poster](examples/demos/race-poster.png) · [Try the fictional tracks](examples/demos/README.md)
 
 ## Connect
 
@@ -30,6 +42,8 @@ Try this first, without a personal route.
 Look for a call to `gpx_guide` with `{"language":"en","topic":"reduce"}`. The catalog and guides are available in English, German, French, Spanish, Italian and Romanian. Use `gpx_catalog` to find the corresponding web tools.
 
 ## Install a GPX skill
+
+On ClawHub, review [Hiking planner](https://clawhub.ai/ag-itacademy/skills/gpx-hiking-planner), [Race organizer](https://clawhub.ai/ag-itacademy/skills/gpx-race-organizer) or [Activity creator](https://clawhub.ai/ag-itacademy/skills/gpx-activity-creator). You can also install from the repository.
 
 Connect the MCP server first. Review the instructions and choose one command in a terminal with Node.js. Select your assistant and installation scope when prompted. Keep tool approvals on.
 

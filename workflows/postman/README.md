@@ -20,7 +20,7 @@ The offshore demo is fictional. Never navigate it. Runs send inline data to GPX 
 
 ## Browse the MCP tools
 
-Use the [native Postman collection](postman/collections/GPX%20Toys%20MCP) in local mode or [create an MCP request](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/create) with **HTTP**, `https://gpx.toys/mcp` and **No Auth**. In **Settings → MCP protocol version** select **Legacy** for compatible discovery. Click **Load capabilities → Tools** and run `gpx_guide` with `{"language":"en","topic":"reduce"}`. For a two-point example see [Connect to GPX Toys](postman/collections/GPX%20Toys%20MCP/Connect%20to%20GPX%20Toys.request.yaml).
+Use the [native Postman collection](postman/collections/GPX%20Toys%20MCP) in local mode or [create an MCP request](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/create) with **HTTP**, `https://gpx.toys/mcp` and **No Auth**. Use **Auto** under **Settings → MCP protocol version**. Legacy is also supported. Both modes discover 59 tools and one interactive map resource. Display support depends on the client. Click **Load capabilities → Tools** and run `gpx_guide` with `{"language":"en","topic":"reduce"}`. For a two-point example see [Connect to GPX Toys](postman/collections/GPX%20Toys%20MCP/Connect%20to%20GPX%20Toys.request.yaml).
 
 With [Postman CLI](https://learning.postman.com/docs/postman-cli/postman-cli-installation) installed, run this from the directory containing this guide.
 

@@ -83,6 +83,10 @@ Add this [JSON snippet](cursor.json) to `.cursor/mcp.json` in your project. For 
 
 Reload, inspect the server in **Customize**, and try the guide below. With the Cursor Agent CLI you can check `agent mcp list`, approve the reviewed entry with `agent mcp enable gpx-toys`, and run `agent mcp list-tools gpx-toys` to check for `gpx_guide` and `gpx_to_fit`. Use `agent mcp disable gpx-toys` to disable it. Remove just the `gpx-toys` entry from the same configuration file and reload to disconnect. [Cursor MCP configuration](https://cursor.com/docs/context/mcp)
 
+## Other MCP clients
+
+[Configuration examples for Cline, Windsurf, Zed, OpenClaw, Continue, JetBrains AI Assistant and Microsoft Copilot Studio](remote.md). Check each client's remote MCP support and approval settings.
+
 ## Check the connection
 
 Start with a guide that needs no location or route.

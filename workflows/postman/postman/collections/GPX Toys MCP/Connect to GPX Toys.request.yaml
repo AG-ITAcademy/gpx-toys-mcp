@@ -1,11 +1,9 @@
 $kind: mcp-request
 id: 5103d627333203f1768adc0f
 transport: sse
-settings:
-  version: legacy
 url: https://gpx.toys/mcp
 description: |-
-  Leave **Settings → MCP protocol version** on **Legacy**. Choose **Load capabilities**, open **Tools** and select **gpx_analyze**. Paste these arguments and run the tool manually.
+  Keep **Settings → MCP protocol version** on **Auto**. Legacy also works. Choose **Load capabilities**, open **Tools** and select **gpx_analyze**. Paste these arguments and run the tool manually.
 
       {"gpx":"<gpx version=\"1.1\" creator=\"Demo\"><trk><trkseg><trkpt lat=\"0.100\" lon=\"-30.100\"><ele>120</ele></trkpt><trkpt lat=\"0.100\" lon=\"-30.090\"><ele>145</ele></trkpt></trkseg></trk></gpx>"}
 
