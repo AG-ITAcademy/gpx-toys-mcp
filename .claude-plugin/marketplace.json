@@ -1,0 +1,8 @@
+{
+  "name": "gpx-toys",
+  "metadata": {"description": "GPX Toys skills for hiking, race course reviews and activity artwork."},
+  "owner": {"name": "GLOBAL PERSPECTIVE SRL", "email": "support@gpx.toys"},
+  "plugins": [
+    {"name": "gpx-toys-trails", "source": "./clients/claude", "description": "Review race courses, compare hiking departures and create route artwork."}
+  ]
+}

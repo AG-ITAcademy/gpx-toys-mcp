@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "gpx-toys": {"type": "http", "url": "https://gpx.toys/mcp"}
+  }
+}

@@ -6,6 +6,14 @@ If you already have a configuration file, merge the `gpx-toys` entry and keep yo
 
 ## Claude Code
 
+For guided race reviews, hiking plans and artwork, install [GPX Toys Trails](claude/README.md) with its three skills and hosted connector.
+
+```text
+/plugin install gpx-toys-trails --marketplace AG-ITAcademy/gpx-toys-mcp
+```
+
+For a standalone connection without the skills, follow the steps below. Check for an existing connection first.
+
 Run this in your project directory. By default, the connection is private to you in that project.
 
 ```sh
