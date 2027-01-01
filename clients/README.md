@@ -83,6 +83,22 @@ Add this [JSON snippet](cursor.json) to `.cursor/mcp.json` in your project. For 
 
 Reload, inspect the server in **Customize**, and try the guide below. With the Cursor Agent CLI you can check `agent mcp list`, approve the reviewed entry with `agent mcp enable gpx-toys`, and run `agent mcp list-tools gpx-toys` to check for `gpx_guide` and `gpx_to_fit`. Use `agent mcp disable gpx-toys` to disable it. Remove just the `gpx-toys` entry from the same configuration file and reload to disconnect. [Cursor MCP configuration](https://cursor.com/docs/context/mcp)
 
+## Perplexity
+
+[Import the GPX Toys plugin from GitHub](perplexity/README.md) to include a course review skill. For a connector alone, open **Plugins → Add custom → Add MCP connector → Remote** in your personal account. Enter **GPX Toys** and `https://gpx.toys/mcp`. Under **Advanced**, select **Streamable HTTP** and **None** for authentication. Review the acknowledgement and choose **Add as plugin**. Connect if prompted and [test with a fictional course](perplexity/README.md#check-the-connection).
+
+[Perplexity remote connector guide](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors)
+
+## Mistral Vibe
+
+In your own workspace open **Context → [Connectors](https://chat.mistral.ai/connections) → New connector → Add custom connector**. Enter `https://gpx.toys/mcp` as the server and **GPX Toys** as the title. Check that authentication shows **No Authentication**, then select **Add connector**. Choose the connector in a new chat. Keep tool approvals enabled.
+
+> Ask GPX Toys to call gpx_demo with scenario shield. How many points did the fictional privacy edit remove? What might the remaining path reveal?
+
+Inspect the call for **23 removed points**. The remaining route may still reveal sensitive places. To disconnect, open **My connectors** and manage the GPX Toys entry in the same workspace.
+
+[Mistral custom connector guide](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors)
+
 ## Other MCP clients
 
 [Configuration examples for Cline, Windsurf, Zed, OpenClaw, Continue, JetBrains AI Assistant and Microsoft Copilot Studio](remote.md). Check each client's remote MCP support and approval settings.

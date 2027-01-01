@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gpx-toys": {
+      "type": "streamable-http",
+      "url": "https://gpx.toys/mcp"
+    }
+  }
+}
